@@ -318,7 +318,8 @@ button.st::after{content:"▾";font-size:10px;opacity:.7}
 .addp{border:1px dashed var(--line);background:none;border-radius:999px;padding:5px 12px;font-weight:700;color:var(--brand);display:inline-flex;gap:6px;align-items:center}
 .addp:hover{background:var(--soft)}
 .inv .otros{font-size:12px;color:var(--mute);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.avs{display:inline-flex;align-items:center}
+.avs{display:inline-flex;align-items:center;flex:none}
+.avs .av{flex:none}
 .avs .av{box-shadow:0 0 0 2px var(--card)}
 .avs .av+.av{margin-left:-8px}
 .avs .mas{font-size:11px;font-weight:800;color:var(--mute);margin-left:4px}
@@ -355,6 +356,15 @@ button.st::after{content:"▾";font-size:10px;opacity:.7}
 .nav .tmb{font-weight:700}
 .nav .tmb .ti{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:var(--c);color:#fff;flex:none}
 .nav .tmb .ti svg.i{width:14px;height:14px}
+.nav .est .ti{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:var(--c);color:#fff;flex:none}
+.nav .est .ti svg.i{width:13px;height:13px}
+.nav .est.on{box-shadow:inset 3px 0 0 var(--c)}
+.nav .est .n.hot{background:var(--late)}
+.syncb{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;color:var(--ink);min-height:32px}
+.syncb:hover{border-color:var(--brand);color:var(--brand)}
+.syncb small{font-weight:500;color:var(--mute)}
+.girando svg.i{animation:gira 1s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
 .nav .fam{padding-left:22px;min-height:34px;font-size:14px}
 .nav .addf{padding-left:22px;min-height:30px;font-size:13px;opacity:.6}
 .tcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
@@ -513,6 +523,7 @@ const P = {
   hard: '<path d="M3 17h18M5 17v-3a7 7 0 0 1 14 0v3"/><path d="M10 7.5V5h4v2.5"/><path d="M8 20h8"/>',
   box: '<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',
   chat: '<path d="M4 5h16v11H9l-5 4z"/>',
+  sync: '<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/>',
   hist: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 8v4l3 2"/>'
 };
 const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n] || ""}</svg>`;
@@ -670,6 +681,7 @@ function apiRemota() {
   const ocupado = () => Object.keys(cola).length > 0 || Object.values(enVuelo).some(Boolean);
   const emitir = r => {
     if (!cbData) return;
+    S.ultimaSync = Date.now();
     SHEET_URL = r.sheetUrl || "";
     if (r.yo && S.user) Object.assign(S.user, r.yo);
     cbData("people", r.people || []); cbData("spaces", r.spaces || []); cbData("users", []);
@@ -693,6 +705,12 @@ function apiRemota() {
       timer = setInterval(() => { if (!document.hidden && !$("#pop")) traer(); }, 30000);   // revisa cambios de otros cada 30 s
       document.addEventListener("visibilitychange", () => { if (!document.hidden) traer(); });
       return () => { clearInterval(timer); cbData = null; };
+    },
+    /* Sube lo que falte guardar y trae lo último de todos */
+    sincronizar: async () => {
+      for (const id of Object.keys(cola)) { clearTimeout(timers[id]); await vaciar(id); }
+      for (let n = 0; Object.values(enVuelo).some(Boolean) && n < 60; n++) await new Promise(r => setTimeout(r, 250));
+      const r = await llamar("cargar"); emitir(r);
     },
     nuevoId: c => (c === "people" ? "p" : c === "spaces" ? "f" : "t") + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
     guardar: (c, id, data) => llamar("guardar", { col: c, id, data }),
@@ -748,6 +766,7 @@ function apiDemo() {
     logout: async () => { try { sessionStorage.removeItem(K + "-s"); } catch (e) {} cbAuth(null); },
     registrar: async () => {},
     escuchar(alLlegar) { cbData = alLlegar; setTimeout(emitir, 50); return () => { cbData = null; }; },
+    sincronizar: async () => { await new Promise(r => setTimeout(r, 400)); S.ultimaSync = Date.now(); emitir(); },
     nuevoId: c => (c === "people" ? "p" : "") + uidCorto(),
     guardar: async (c, id, data) => {
       const arr = st[c]; const i = arr.findIndex(x => x.id === id);
@@ -1073,10 +1092,17 @@ function pintarSide() {
       ${nb("mios", "user", "Mis pendientes", nAtras || S.tasks.filter(t => esMio(t) && abierto(t)).length, !!nAtras)}
       ${nb("equipo", "users", "Personas y familias", 0)}
     </nav>
+    <div class="sec">ESTADOS${S.scope !== "todos" && S.scope !== "equipo" ? ` · ${esc(S.scope === "mios" ? "míos" : (temaScope() || grupo(S.scope) || {}).l || (grupo(S.scope) || {}).name || "")}` : ""}</div>
+    <nav class="nav">
+      ${(() => { const L = S.scope === "equipo" ? S.tasks : tareasDelAlcance(); const enT = S.scope !== "equipo" && S.view === "tabla";
+        return ESTADOS.map(e => `<button class="est ${enT && S.fEstado === e.k ? "on" : ""}" style="--c:${e.c}" data-estado="${e.k}"><span class="ti">${ic(e.ico)}</span><span>${e.plural}</span><span class="n">${L.filter(t => t.status === e.k).length || ""}</span></button>`).join("")
+          + (() => { const n = L.filter(t => alerta(t) === "late").length; return `<button class="est ${enT && S.fEstado === "late" ? "on" : ""}" style="--c:var(--late)" data-estado="late"><span class="ti">${ic("alert")}</span><span>Atrasados</span><span class="n ${n ? "hot" : ""}">${n || ""}</span></button>`; })(); })()}
+    </nav>
     <div class="sec">SUBTEMAS Y FAMILIAS</div>
     <nav class="nav">${temas}</nav>
     <div class="foot nav">
       ${SHEET_URL ? `<a class="lnk" href="${esc(SHEET_URL)}" target="_blank" rel="noopener">${ic("list")}<span>Abrir planilla de Google</span></a>` : ""}
+      <button data-a="sync" class="${S.sincronizando ? "girando" : ""}" title="Guardar lo pendiente y traer los cambios de todos">${ic("sync")}<span>${S.sincronizando ? "Sincronizando…" : "Sincronizar"}</span>${S.ultimaSync && !S.sincronizando ? `<span class="n" style="font-size:11px">${esc(haceCuanto(S.ultimaSync))}</span>` : ""}</button>
       ${DEMO ? "" : `<button data-a="miClave">${ic("key")}<span>Cambiar mi clave</span></button>`}
       ${DEMO ? `<button data-a="exportar">${ic("dl")}<span>Exportar a Excel</span></button>` : ""}
       <button class="modo" data-a="modo">${ic(modoActual() === "oscuro" ? "sun" : "moon")}<span>${modoActual() === "oscuro" ? "Modo claro" : "Modo oscuro"}</span></button>
@@ -1096,7 +1122,7 @@ function pintarMain() {
   const tabs = [["inicio", "home", "Inicio"], ["tabla", "list", "Lista"], ["tablero", "board", "Tablero"], ["calendario", "cal", "Calendario"], ["estadisticas", "chart", "Estadísticas"]];
   el.innerHTML = `
   <div class="top">
-    <div class="crumb"><button class="ib menu" data-a="menu" aria-label="Abrir menú">${ic("menu")} Menú</button><span>${g ? `${esc(temaFam(g).l)} › Familia${esSuper() ? " · toca el nombre o el color para editarla" : ""}` : tsc ? "Subtema · " + esc(tsc.ayuda) : "Vista general"}</span><span class="sync" id="sync">${S.loaded ? "" : "Cargando…"}</span></div>
+    <div class="crumb"><button class="ib menu" data-a="menu" aria-label="Abrir menú">${ic("menu")} Menú</button><span>${g ? `${esc(temaFam(g).l)} › Familia${esSuper() ? " · toca el nombre o el color para editarla" : ""}` : tsc ? "Subtema · " + esc(tsc.ayuda) : "Vista general"}</span><span class="sync" id="sync">${S.loaded ? "" : "Cargando…"}</span><button class="syncb ${S.sincronizando ? "girando" : ""}" data-a="sync" style="margin-left:auto" title="Guardar lo pendiente y traer los cambios de todos">${ic("sync")}${S.sincronizando ? "Sincronizando…" : "Sincronizar"}${S.ultimaSync && !S.sincronizando ? ` <small>· ${esc(haceCuanto(S.ultimaSync))}</small>` : ""}</button></div>
     <div class="ttl">${g
       ? (esSuper() ? `<button class="dot" style="background:${esc(g.color || COLORES[0])}" data-a="colorGrp" data-gid="${esc(g.id)}" title="Cambiar color" aria-label="Cambiar color"></button><input id="grpNombre" value="${esc(g.name)}" aria-label="Nombre de la familia" maxlength="50"><button class="ib danger" data-a="borrarGrp" data-gid="${esc(g.id)}">${ic("trash")}<span>Eliminar familia</span></button>` : `<span class="dot" style="background:${esc(g.color || COLORES[0])};width:20px;height:20px;border-radius:6px"></span><h1>${esc(g.name)}</h1>`)
       : tsc ? `<span class="ti" style="background:${tsc.c};color:#fff;width:34px;height:34px;border-radius:10px;display:grid;place-items:center">${ic(tsc.ico)}</span><h1>${esc(titulo)}</h1>` : `<h1>${esc(titulo)}</h1>`}</div>
@@ -1558,13 +1584,14 @@ function confirmar(el, texto) { if (el.dataset.ok === "1") return true; el.datas
 document.addEventListener("click", async e => {
   const pop = $("#pop");
   if (pop && !e.target.closest("#pop") && !e.target.closest("[data-menu]")) cerrarPop();
-  const el = e.target.closest("[data-a],[data-scope],[data-view],[data-open],[data-quitar],[data-cldel],[data-day],[data-avanzar],[data-menu],[data-set],[data-ir],[data-persona],[data-presp],[data-pgrupo],[data-pfecha],[data-pnew],[data-gnew],[data-borrarp],[data-setcrit],[data-pcrit],[data-togsuper],[data-acc],[data-togsup],[data-quitacc],[data-conv],[data-cmdel],[data-quitresp],[data-principal]");
+  const el = e.target.closest("[data-a],[data-scope],[data-view],[data-open],[data-quitar],[data-cldel],[data-day],[data-avanzar],[data-menu],[data-set],[data-ir],[data-persona],[data-presp],[data-pgrupo],[data-pfecha],[data-pnew],[data-gnew],[data-borrarp],[data-setcrit],[data-pcrit],[data-togsuper],[data-acc],[data-togsup],[data-quitacc],[data-conv],[data-cmdel],[data-quitresp],[data-principal],[data-estado]");
   if (!el) return;
   const d = el.dataset;
   const tPop = pop && el.closest("#pop") ? S.tasks.find(x => x.id === pop.dataset.tid) : null;
   if (d.menu) { e.stopPropagation(); const t = S.tasks.find(x => x.id === d.tid); if (t) abrirMenu(el, d.menu, t); return; }
   if (d.set !== undefined) { e.stopPropagation(); const t = tPop || (d.tid && S.tasks.find(x => x.id === d.tid)) || S.tasks.find(x => x.id === S.abierto); if (t) cambiarEstado(t, d.set); return; }
   if (d.presp !== undefined) { e.stopPropagation(); if (tPop) asignar(tPop, d.presp); return; }
+  if (d.estado) { if (S.scope === "equipo") S.scope = "todos"; S.view = "tabla"; S.fEstado = d.estado; S.q = ""; S.fResp = ""; if (d.estado !== "late") S.agrupar = S.agrupar === "estado" ? "no" : S.agrupar; S.menu = false; guardarUI(); render(); $(".main").scrollTop = 0; return; }
   if (d.conv) { S.filtroConv = d.conv; pintarPanel(); return; }
   if (d.quitresp) { const t = S.tasks.find(x => x.id === S.abierto); if (t) asignar(t, d.quitresp, true); return; }
   if (d.principal) { const t = S.tasks.find(x => x.id === S.abierto); if (t) hacerPrincipal(t, d.principal); return; }
@@ -1596,6 +1623,13 @@ document.addEventListener("click", async e => {
   if (d.day && !e.target.closest(".ev")) { crearTarea({ due: d.day, status: diasA(d.day) > 0 ? "programada" : "pendiente" }); return; }
   switch (d.a) {
     case "login": try { await api.login(); } catch (err) { toast(mensajeError(err), "var(--late)"); } break;
+    case "sync": {
+      if (S.sincronizando) break;
+      S.sincronizando = true; pintarSide(); pintarMain();
+      try { await api.sincronizar(); toast("Datos al día ✓", "var(--real)"); }
+      catch (err) { toast(mensajeError(err), "var(--late)"); }
+      S.sincronizando = false; render(); break;
+    }
     case "miClave": S.cambiarClave = true; S.menu = false; render(); break;
     case "cancelClave": S.cambiarClave = false; render(); break;
     case "logout": S.denied = false; await api.logout(); break;
