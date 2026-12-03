@@ -400,6 +400,55 @@ details.mas .props{box-shadow:none;padding:0;margin-top:8px}
 .fchip .n{font-size:11px;opacity:.8;font-weight:800}
 .fchip.rojo.on{background:var(--late);border-color:var(--late);color:#fff}
 @media (max-width:820px){.tk-r{margin-left:0;width:100%}.tk{padding:12px}}
+/* ---------- lista numerada con encabezado y detalle desplegable ---------- */
+.lt{background:var(--card);border-radius:14px;box-shadow:var(--sh);overflow:clip}
+.lt-h,.lt-r{display:grid;grid-template-columns:52px 34px minmax(230px,2.4fr) minmax(170px,1.3fr) 158px 100px 132px;align-items:center;column-gap:10px;padding-right:14px}
+.lt-h{background:var(--side);color:#fff;font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;min-height:44px;position:sticky;top:0;z-index:3}
+.lt-h span:first-child{text-align:center}
+.lt-r{min-height:66px;border-top:1px solid var(--line);cursor:pointer;position:relative;padding-top:8px;padding-bottom:8px}
+.lt-r::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--cc)}
+.lt-r.par{background:color-mix(in srgb,var(--soft) 55%,var(--card))}
+.lt-r.late{background:color-mix(in srgb,var(--late) 7%,var(--card))}
+.lt-r:hover{background:color-mix(in srgb,var(--brand) 8%,var(--card))}
+.lt-r.abierta{background:color-mix(in srgb,var(--brand) 9%,var(--card))}
+.lt-r.isdone .lt-t b{text-decoration:line-through;color:var(--mute)}
+.lt-n{justify-self:center;min-width:30px;height:30px;padding:0 6px;border-radius:999px;display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff;background:var(--sc)}
+.lt-exp{border:0;background:var(--soft);width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:var(--ink);transition:transform .2s,background .2s}
+.lt-exp:hover{background:color-mix(in srgb,var(--brand) 20%,var(--soft))}
+.lt-exp.on{transform:rotate(90deg);background:var(--brand);color:#fff}
+.lt-exp svg.i{width:16px;height:16px;stroke-width:2.6}
+.lt-t{min-width:0;display:grid;gap:4px}
+.lt-t .tt{display:flex;align-items:center;flex-wrap:wrap;gap:2px}
+.lt-t b{font-size:15px;margin-right:4px}
+.lt-p{display:grid;gap:4px;font-size:13.5px;min-width:0}
+.lt-p .pp{display:flex;align-items:center;gap:7px;min-width:0}
+.lt-p .pp span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lt-p .pp.ppal span{font-weight:800}
+.lt-p .mas{font-size:12px;color:var(--mute);font-weight:700;padding-left:29px}
+.lt-p .vacio{color:var(--mute);font-size:13px}
+.lt-meta{display:contents}
+.lt-xw{border-top:1px dashed var(--line);background:color-mix(in srgb,var(--brand) 5%,var(--bg));padding:14px 18px 16px 96px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:18px;animation:abre .2s ease;cursor:default}
+@keyframes abre{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.lt-xw h4{margin:0 0 6px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.lt-xw p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+.lt-xw .kv{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:13.5px;margin-top:8px}
+.lt-xw .kv span:nth-child(odd){color:var(--mute)}
+.lt-xw .xc{display:flex;gap:8px;align-items:flex-start;padding:3px 0;font-size:14px}
+.lt-xw .xc input{width:17px;height:17px;margin-top:2px;accent-color:var(--real)}
+.lt-xw .xc.ok span{text-decoration:line-through;color:var(--mute)}
+.lt-xw .ucm{display:flex;gap:8px;align-items:flex-start;font-size:14px}
+.lt-xw .ucm small{color:var(--mute)}
+.lt-g{display:flex;align-items:center;gap:8px;padding:10px 16px;background:var(--soft);border-top:1px solid var(--line);font-weight:800}
+.lt-g .cnt{font-size:12px;color:var(--mute)}
+.exptodo{margin-left:auto}
+@media (max-width:980px){
+  .lt-h{display:none}
+  .lt-r{grid-template-columns:40px 32px minmax(0,1fr);row-gap:8px;padding:12px 12px 12px 0}
+  .lt-p,.lt-meta{grid-column:3}
+  .lt-p{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .lt-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .lt-xw{padding:12px 14px 14px 16px}
+}
 .pop .plt small{font-weight:500;color:var(--mute);margin-left:0}
 .card .seg{display:flex;width:100%}.card .seg button{flex:1}.card .seg button span{display:none}
 /* ---------- subtemas, involucrados y conversación ---------- */
@@ -627,6 +676,7 @@ const P = {
   hard: '<path d="M3 17h18M5 17v-3a7 7 0 0 1 14 0v3"/><path d="M10 7.5V5h4v2.5"/><path d="M8 20h8"/>',
   box: '<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',
   chat: '<path d="M4 5h16v11H9l-5 4z"/>',
+  next: '<path d="M9 6l6 6-6 6"/>',
   pausa: '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>',
   gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
   rep: '<path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/>',
@@ -939,7 +989,7 @@ const S = {
   view: "inicio",          // inicio | tabla | tablero | calendario | estadisticas
   q: "", fEstado: "abiertos", fResp: "", agrupar: "no", orden: "fecha", dir: 1,
   mes: (() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); })(),
-  abierto: null, nuevoGrupo: false, menu: false, filtroConv: "todo"
+  abierto: null, nuevoGrupo: false, menu: false, filtroConv: "todo", expandidos: new Set()
 };
 try {
   const g = JSON.parse(localStorage.getItem("pendientes-ui-v4") || "{}");
@@ -1345,7 +1395,8 @@ function barraHerramientas() {
       ${[["no", "Sin agrupar"], ["estado", "Agrupar por estado"], ["resp", "Agrupar por responsable"], ["tema", "Agrupar por subtema"], ["grupo", "Agrupar por familia"], ["crit", "Agrupar por criticidad"], ["urgencia", "Agrupar por urgencia"]].map(([k, l]) => `<option value="${k}" ${S.agrupar === k ? "selected" : ""}>${l}</option>`).join("")}</select>` : ""}
     <button class="btn pri" data-a="nueva">${ic("plus")}Nueva tarea</button>
     ${S.view !== "tablero" ? `<div class="fchips">${chips.map(([k, l, n, cl]) => `<button class="fchip ${cl || ""} ${S.fEstado === k ? "on" : ""}" data-fchip="${k}">${l}<span class="n">${n}</span></button>`).join("")}
-      <button class="fchip ${S.fResp === S.user.uid ? "on" : ""}" data-a="mias">${ic("user")}Solo las mías</button></div>` : ""}
+      <button class="fchip ${S.fResp === S.user.uid ? "on" : ""}" data-a="mias">${ic("user")}Solo las mías</button>
+      ${S.view === "tabla" ? (() => { const ids = filtradas().map(t => t.id), todo = ids.length && ids.every(id => S.expandidos.has(id)); return `<button class="fchip exptodo" data-a="expTodo">${todo ? "▾ Contraer todo" : "▸ Expandir todo"}</button>`; })() : ""}</div>` : ""}
   </div>`;
 }
 function vistaActual() {
@@ -1461,18 +1512,46 @@ function claveGrupo(t) {
     default: return "";
   }
 }
+function filaLista(t, n) {
+  const a = alerta(t), cl = t.checklist || [], nc = comentarios(t).length, nl = noLeidos(t), g = grupo(t.spaceId), tm = temaDe(t), r = resps(t);
+  const fc = { late: "var(--late)", soon: "var(--soon)", fine: "var(--real)", none: "var(--mute)", ok: "var(--mute)" }[a];
+  const tf = t.due || hecho(t) ? textoPlazo(t) : "";
+  const abierta = S.expandidos.has(t.id);
+  const fila = `<div class="lt-r ${n % 2 ? "" : "par"} ${a === "late" ? "late" : ""} ${hecho(t) ? "isdone" : ""} ${abierta ? "abierta" : ""}" style="--cc:${crit(t).c};--sc:${EST[t.status].c}" data-open="${esc(t.id)}" tabindex="0">
+    <span class="lt-n" title="${esc(EST[t.status].l)}">${n}</span>
+    <button class="lt-exp ${abierta ? "on" : ""}" data-exp="${esc(t.id)}" aria-expanded="${abierta}" title="${abierta ? "Ocultar detalle" : "Ver detalle aquí"}" aria-label="Ver detalle">${ic("next")}</button>
+    <div class="lt-t"><div class="tt"><b>${esc(t.title || "Sin título")}</b>${nl ? `<span class="mini" style="color:var(--brand)">💬 ${nl} nuevo${nl > 1 ? "s" : ""}</span>` : ""}${chipsExtra(t)}</div>
+      <div class="tk-m">${tm ? `<span style="color:${tm.c};font-weight:700">${ic(tm.ico)} ${tm.l}</span>` : ""}${g ? `<span><span class="dot" style="background:${esc(g.color)};width:8px;height:8px;display:inline-block;border-radius:3px"></span> ${esc(g.name)}</span>` : ""}${resumenExtra(t)}${cl.length ? `<span>☑ ${cl.filter(x => x.done).length}/${cl.length}</span>` : ""}${nc ? `<span>💬 ${nc}</span>` : ""}</div></div>
+    <div class="lt-p" data-menu="resp" data-tid="${esc(t.id)}" title="Toca para cambiar responsables">${r.length ? r.slice(0, 3).map((id, j) => `<div class="pp ${j === 0 && r.length > 1 ? "ppal" : ""}">${avatar(id, 22)}<span>${esc(nombre(id))}</span></div>`).join("") + (r.length > 3 ? `<div class="mas">+${r.length - 3} más</div>` : "") : `<span class="vacio">+ Asignar</span>`}</div>
+    <div class="lt-meta"><span><button class="fch" style="--fc:${fc}" data-menu="fecha" data-tid="${esc(t.id)}" title="${t.due ? esc("Compromiso: " + fmt(t.due)) : "Sin fecha"}">${ic("cal")}${esc(tf && tf !== "Sin fecha" ? tf : "+ Fecha")}</button></span>
+      <span>${btnCrit(t)}</span><span>${pill(t, true)}</span></div>
+  </div>`;
+  if (!abierta) return fila;
+  const x = t.extra || {}, campos = tm ? tm.campos.filter(c => x[c.k]) : [];
+  const ult = comentarios(t).sort((p, q) => q.at - p.at)[0];
+  return fila + `<div class="lt-xw">
+    <div><h4>Detalle</h4><p>${t.desc && t.desc.trim() ? esc(t.desc.trim()) : `<span class="sub">Sin detalle escrito.</span>`}</p>
+      ${campos.length ? `<div class="kv">${campos.map(c => `<span>${esc(c.l)}</span><b>${esc(c.tipo === "date" ? fmt(x[c.k]) : x[c.k])}</b>`).join("")}</div>` : ""}
+      ${enEspera(t) ? `<p style="margin-top:8px;color:var(--esp);font-weight:700">⏸ En espera por ${esc(t.espera.toLowerCase())}${t.esperaDesde ? ` desde ${esc(fmt(t.esperaDesde))}` : ""}</p>` : ""}</div>
+    <div><h4>Subtareas ${cl.length ? `${cl.filter(c => c.done).length}/${cl.length}` : ""}</h4>${cl.length ? cl.map(c => `<label class="xc ${c.done ? "ok" : ""}"><input type="checkbox" data-xchk="${esc(t.id)}|${esc(c.id)}" ${c.done ? "checked" : ""}><span>${esc(c.text)}</span></label>`).join("") : `<p class="sub">Sin subtareas.</p>`}</div>
+    <div><h4>Último comentario</h4>${ult ? `<div class="ucm">${avatar(ult.by, 26)}<div><b>${esc(nombre(ult.by))}</b> <small>${esc(haceCuanto(ult.at))}</small><p>${esc(ult.text)}</p>${linkOk(ult.link) ? `<a class="evid" href="${esc(ult.link)}" target="_blank" rel="noopener">${ic("clip")}Ver evidencia</a>` : ""}</div></div>` : `<p class="sub">Nadie ha comentado todavía.</p>`}
+      <button class="btn sm pri" data-open="${esc(t.id)}" style="margin-top:12px">Abrir tarea completa →</button></div>
+  </div>`;
+}
 function vistaTabla() {
   const f = ordenarPor(filtradas());
   if (!f.length) return `<p class="empty">No hay tareas con estos filtros.</p>`;
-  const ayuda = `<p class="sub" style="font-size:13px;margin-top:10px">El borde de color es la criticidad y la fecha se pinta como semáforo (rojo atrasada, naranjo por vencer, verde a tiempo). Toca el estado, la fecha, la criticidad o los responsables para cambiarlos, y la tarjeta para ver el detalle.</p>`;
-  if (S.agrupar === "no") return `<div class="lista">${f.map(tarjeta).join("")}</div>${ayuda}`;
+  const head = `<div class="lt-h"><span>#</span><span></span><span>Tarea y detalle</span><span>Responsables</span><span>Fecha compromiso</span><span>Criticidad</span><span>Estado</span></div>`;
+  const ayuda = `<p class="sub" style="font-size:13px;margin-top:10px">Toca la flecha ▸ para ver el detalle sin abrir la tarea. El borde de color es la criticidad y la fecha va como semáforo (rojo atrasada, naranjo por vencer, verde a tiempo). Toca los responsables, la fecha, la criticidad o el estado para cambiarlos.</p>`;
+  let n = 0;
+  if (S.agrupar === "no") return `<div class="lt">${head}${f.map(t => filaLista(t, ++n)).join("")}</div>${ayuda}`;
   const g = new Map();
   if (S.agrupar === "estado") ESTADOS.forEach(e => g.set(e.k, []));
   if (S.agrupar === "crit") [...CRIT].reverse().forEach(c => g.set("Criticidad " + c.l.toLowerCase(), []));
   if (S.agrupar === "tema") TEMAS.forEach(tm => g.set(tm.l, []));
   f.forEach(t => { const k = claveGrupo(t); if (!g.has(k)) g.set(k, []); g.get(k).push(t); });
   const titulo = k => S.agrupar === "estado" ? `<span class="st" style="--c:${EST[k].c}">${EST[k].plural}</span>` : S.agrupar === "tema" && TEMAS.find(x => x.l === k) ? chipTema(TEMAS.find(x => x.l === k)) : `<b>${esc(k)}</b>`;
-  return [...g].filter(([, a]) => a.length).map(([k, a]) => `<div class="grpT">${titulo(k)}<span class="cnt">${a.length}</span></div><div class="lista">${a.map(tarjeta).join("")}</div>`).join("") + ayuda;
+  return `<div class="lt">${head}${[...g].filter(([, a]) => a.length).map(([k, a]) => `<div class="lt-g">${titulo(k)}<span class="cnt">${a.length}</span></div>${a.map(t => filaLista(t, ++n)).join("")}`).join("")}</div>${ayuda}`;
 }
 
 /* ---------- TABLERO ---------- */
@@ -1911,7 +1990,7 @@ function confirmar(el, texto) { if (el.dataset.ok === "1") return true; el.datas
 document.addEventListener("click", async e => {
   const pop = $("#pop");
   if (pop && !e.target.closest("#pop") && !e.target.closest("[data-menu]") && !e.target.closest("[data-a=nueva]")) cerrarPop();
-  const el = e.target.closest("[data-a],[data-scope],[data-view],[data-open],[data-quitar],[data-cldel],[data-day],[data-avanzar],[data-menu],[data-set],[data-ir],[data-persona],[data-presp],[data-pgrupo],[data-pfecha],[data-pnew],[data-gnew],[data-borrarp],[data-setcrit],[data-pcrit],[data-togsuper],[data-acc],[data-togsup],[data-quitacc],[data-conv],[data-cmdel],[data-quitresp],[data-principal],[data-estado],[data-plantilla],[data-borrarpl],[data-instalar],[data-ntema],[data-nfam],[data-nresp],[data-nfecha],[data-ncrit],[data-fchip]");
+  const el = e.target.closest("[data-a],[data-scope],[data-view],[data-open],[data-quitar],[data-cldel],[data-day],[data-avanzar],[data-menu],[data-set],[data-ir],[data-persona],[data-presp],[data-pgrupo],[data-pfecha],[data-pnew],[data-gnew],[data-borrarp],[data-setcrit],[data-pcrit],[data-togsuper],[data-acc],[data-togsup],[data-quitacc],[data-conv],[data-cmdel],[data-quitresp],[data-principal],[data-estado],[data-plantilla],[data-borrarpl],[data-instalar],[data-ntema],[data-nfam],[data-nresp],[data-nfecha],[data-ncrit],[data-fchip],[data-exp]");
   if (!el) return;
   const d = el.dataset;
   const tPop = pop && el.closest("#pop") ? S.tasks.find(x => x.id === pop.dataset.tid) : null;
@@ -1927,6 +2006,7 @@ document.addEventListener("click", async e => {
     if (d.nfecha !== undefined) { b.due = d.nfecha; pintarNueva(); return; }
     if (d.ncrit) { b.priority = d.ncrit; pintarNueva(); return; }
   }
+  if (d.exp) { e.stopPropagation(); S.expandidos.has(d.exp) ? S.expandidos.delete(d.exp) : S.expandidos.add(d.exp); pintarMain(); return; }
   if (d.fchip) { S.fEstado = d.fchip; pintarMain(); pintarSide(); return; }
   if (d.plantilla !== undefined) { cerrarPop(); if (!d.plantilla) crearTarea(); else { const p = plantillas().find(x => x.id === d.plantilla); if (p) crearDesdePlantilla(p); } return; }
   if (d.borrarpl) { if (!confirmar(el, "¿Seguro?")) return; S.plantillas = S.plantillas.filter(x => x.id !== d.borrarpl); api.borrar("plantillas", d.borrarpl).catch(err => toast(mensajeError(err))); render(); toast("Plantilla eliminada"); return; }
@@ -1975,6 +2055,7 @@ document.addEventListener("click", async e => {
     case "menu": S.menu = !S.menu; $("#side").classList.toggle("open", S.menu); break;
     case "nueva": abrirNueva(d.status ? { status: d.status } : {}); break;
     case "ntDescartar": cerrarModal(); toast("Tarea descartada, no se guardó nada"); break;
+    case "expTodo": { const ids = filtradas().map(t => t.id); if (ids.every(id => S.expandidos.has(id))) S.expandidos.clear(); else ids.forEach(id => S.expandidos.add(id)); pintarMain(); break; }
     case "dir": S.dir = S.dir > 0 ? -1 : 1; guardarUI(); pintarMain(); break;
     case "mias": S.fResp = S.fResp === S.user.uid ? "" : S.user.uid; pintarMain(); break;
     case "cerrarModal": cerrarModal(); break;
@@ -2037,6 +2118,7 @@ document.addEventListener("change", e => {
     return;
   }
   if (el.id === "orden") { S.orden = el.value; guardarUI(); pintarMain(); return; }
+  if (el.dataset.xchk) { const [tid, cid] = el.dataset.xchk.split("|"), tx = S.tasks.find(x => x.id === tid); if (tx) { parchar(tid, { checklist: (tx.checklist || []).map(c => c.id === cid ? { ...c, done: el.checked } : c) }, true); pintarMain(); } return; }
   if (el.id === "fEstado") { S.fEstado = el.value; pintarMain(); return; }
   if (el.id === "fResp") { S.fResp = el.value; pintarMain(); return; }
   if (el.id === "agrupar") { S.agrupar = el.value; guardarUI(); pintarMain(); return; }
