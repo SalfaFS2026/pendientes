@@ -297,6 +297,74 @@ button.st::after{content:"▾";font-size:10px;opacity:.7}
 .cmf{display:flex;gap:8px;margin-top:10px}
 .cmf textarea{flex:1;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card);resize:vertical}
 .pfoot{font-size:12px;color:var(--mute);margin-top:22px}
+/* ---------- subtemas, involucrados y conversación ---------- */
+.panel.entra{animation:entra .24s cubic-bezier(.2,.8,.2,1)}
+@keyframes entra{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes brilla{from{background:color-mix(in srgb,var(--brand) 16%,transparent)}to{background:transparent}}
+.ruta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:2px 0 4px;font-size:13px}
+.tema{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:12px;padding:3px 10px 3px 8px;border-radius:999px;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent);border:1px solid color-mix(in srgb,var(--c) 40%,transparent);white-space:nowrap}
+.tema svg.i{width:14px;height:14px}
+.ruta .sepr{color:var(--mute)}
+.inv{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:12px 14px;display:grid;gap:10px;margin-bottom:12px}
+.inv .h{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:var(--mute)}
+.inv .h .sp{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.pchip{display:inline-flex;align-items:center;gap:7px;padding:4px 6px 4px 4px;border-radius:999px;background:var(--soft);font-size:14px;font-weight:600}
+.pchip.ppal{box-shadow:inset 0 0 0 2px var(--brand)}
+.pchip small{color:var(--mute);font-weight:500;font-size:12px}
+.pchip button{border:0;background:none;color:var(--mute);border-radius:50%;width:22px;height:22px;display:grid;place-items:center;padding:0}
+.pchip button:hover{background:var(--line);color:var(--late)}
+.pchip button svg.i{width:13px;height:13px}
+.addp{border:1px dashed var(--line);background:none;border-radius:999px;padding:5px 12px;font-weight:700;color:var(--brand);display:inline-flex;gap:6px;align-items:center}
+.addp:hover{background:var(--soft)}
+.inv .otros{font-size:12px;color:var(--mute);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.avs{display:inline-flex;align-items:center}
+.avs .av{box-shadow:0 0 0 2px var(--card)}
+.avs .av+.av{margin-left:-8px}
+.avs .mas{font-size:11px;font-weight:800;color:var(--mute);margin-left:4px}
+.datos{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:10px 14px;border-left:4px solid var(--c)}
+.datos .h{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px;color:var(--c);margin:2px 0 6px}
+.datos .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px}
+.datos label{display:grid;gap:3px;font-size:12px;font-weight:700;color:var(--mute)}
+.datos input,.datos select{min-height:38px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--bg);font-size:14px;font-weight:500;color:var(--ink);width:100%}
+.datos .vacio{font-size:13px;color:var(--mute);margin:0}
+.xchips{display:inline-flex;gap:4px;flex-wrap:wrap;margin-left:8px;vertical-align:middle}
+.xchip{font-size:11px;font-weight:700;padding:1px 7px;border-radius:6px;color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent);white-space:nowrap}
+.conv{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:12px 14px}
+.conv .tabsc{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.conv .tabsc button{border:1px solid var(--line);background:none;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;color:var(--mute)}
+.conv .tabsc button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.conv .cmf{margin:0 0 12px;align-items:flex-start}
+.conv .cmf .av{margin-top:6px}
+.conv .cmf textarea{min-height:64px;width:100%;display:block}
+.cmf .ayuda{font-size:11px;color:var(--mute);display:block;margin-top:4px}
+.cm{border-bottom:0;padding:8px 0}
+.cm .bur{flex:1;background:var(--soft);border-radius:4px 14px 14px 14px;padding:8px 12px;min-width:0}
+.cm.mio .bur{background:color-mix(in srgb,var(--brand) 11%,var(--card))}
+.cm .bur .hd{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.cm .bur .hd .sp{flex:1}
+.cm .bur .hd button{border:0;background:none;color:var(--mute);font-size:12px;padding:0 2px;opacity:.6}
+.cm .bur .hd button:hover{color:var(--late);opacity:1}
+.cm.recien .bur{animation:brilla 2.5s ease}
+.cm.sys{padding:3px 0 3px 9px;align-items:center;font-size:13px;color:var(--mute);gap:8px}
+.cm.sys::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--line);flex:none}
+.cm.sys p{margin:0;font-size:13px}
+.cm.sys b{font-weight:700;color:var(--ink)}
+.cm.del .bur p{font-style:italic;color:var(--mute)}
+.tname small.nuevo{color:var(--brand);font-weight:800}
+.nav .tmb{font-weight:700}
+.nav .tmb .ti{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:var(--c);color:#fff;flex:none}
+.nav .tmb .ti svg.i{width:14px;height:14px}
+.nav .fam{padding-left:22px;min-height:34px;font-size:14px}
+.nav .addf{padding-left:22px;min-height:30px;font-size:13px;opacity:.6}
+.tcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
+.eqt{margin:6px 0 2px;display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px}
+.ptab select{border:1px solid var(--line);border-radius:8px;min-height:36px;padding:4px 8px;background:var(--card)}
+.pop .tmh{font-size:11px;font-weight:800;color:var(--mute);padding:8px 10px 2px;letter-spacing:.02em}
+.pop .chk{width:18px;height:18px;border-radius:5px;border:2px solid var(--line);display:grid;place-items:center;flex:none}
+.pop .on .chk{background:var(--brand);border-color:var(--brand);color:#fff}
+.pop .chk svg.i{width:12px;height:12px;stroke-width:3}
+.pop form select{min-height:38px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--card);width:100%}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;z-index:60;font-size:14px;max-width:90vw;font-weight:600;display:flex;gap:8px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .toast i{width:10px;height:10px;border-radius:50%;background:var(--c,var(--real))}
 .menu{display:none}
@@ -440,7 +508,12 @@ const P = {
   edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>',
   send: '<path d="M3 11l18-8-8 18-2-8z"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
-  moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'
+  moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+  truck: '<path d="M2 6h11v10H2zM13 9h4l4 4v3h-8z"/><circle cx="6" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/>',
+  hard: '<path d="M3 17h18M5 17v-3a7 7 0 0 1 14 0v3"/><path d="M10 7.5V5h4v2.5"/><path d="M8 20h8"/>',
+  box: '<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',
+  chat: '<path d="M4 5h16v11H9l-5 4z"/>',
+  hist: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 8v4l3 2"/>'
 };
 const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n] || ""}</svg>`;
 
@@ -477,6 +550,29 @@ const RANGO_CRIT = { alta: 0, media: 1, baja: 2 };
 const PRIOR = { alta: "Alta", media: "Media", baja: "Baja" };
 const COLORES = ["#1a5fd6", "#14907e", "#c98a0b", "#6f5fd0", "#d86a1e", "#c2457a", "#0f7fb3", "#5f8f2e"];
 const ORD = { late: 0, soon: 1, fine: 2, none: 3, ok: 4 };
+
+/* =========================================================================
+   Subtemas fijos. Cada familia pertenece a uno y cada subtema tiene sus
+   propios datos. Para cambiar las opciones, edita solo esta lista.
+   ========================================================================= */
+const TEMAS = [
+  { k: "equipos", l: "Equipos", ico: "truck", c: "#1a5fd6", ayuda: "Máquinas, vehículos y herramientas", campos: [
+    { k: "equipo", l: "Equipo", ph: "Código interno o patente" },
+    { k: "tipo", l: "Tipo de trabajo", ops: ["Mantención preventiva", "Reparación / falla", "Neumáticos", "Documentación", "Acreditación", "Otro"] },
+    { k: "horometro", l: "Horómetro / km", ph: "Ej: 12.450" },
+    { k: "proveedor", l: "Taller / proveedor", ph: "Opcional" } ] },
+  { k: "operadores", l: "Operadores", ico: "hard", c: "#14907e", ayuda: "Conductores, operadores y su documentación", campos: [
+    { k: "operador", l: "Operador", ph: "Nombre y apellido" },
+    { k: "rut", l: "RUT", ph: "12.345.678-9" },
+    { k: "tipo", l: "Tema", ops: ["Acreditación", "Licencia / examen", "Capacitación", "Documentación", "Conducta / seguridad", "Otro"] },
+    { k: "vence", l: "Vence el documento", tipo: "date" } ] },
+  { k: "varios", l: "Varios", ico: "box", c: "#6f5fd0", ayuda: "Compras, administración y otros", campos: [
+    { k: "tipo", l: "Tipo", ops: ["Compra", "Administrativo", "Coordinación", "Seguridad", "Otro"] },
+    { k: "ref", l: "Referencia", ph: "N° de OC, ticket o link" } ] }
+];
+const TM = Object.fromEntries(TEMAS.map(t => [t.k, t]));
+const temaFam = f => TM[f && f.grupo] || TM.varios;
+const chipTema = (tm, txt) => `<span class="tema" style="--c:${tm.c}">${ic(tm.ico)}${esc(txt || tm.l)}</span>`;
 const DEMO = !CONFIG.apiUrl || CONFIG.apiUrl.startsWith("PEGA") || new URLSearchParams(location.search).has("demo");
 let SHEET_URL = "";
 const urlApp = () => location.href.split("#")[0].split("?")[0];
@@ -497,6 +593,19 @@ const uidCorto = () => Math.random().toString(36).slice(2, 10);
 const iniciales = n => String(n || "?").split(/[\s@.]+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join("") || "?";
 const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
 const correoOk = v => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
+function haceCuanto(ms) {
+  const m = (Date.now() - ms) / 6e4;
+  if (m < 1) return "recién";
+  if (m < 60) return `hace ${Math.floor(m)} min`;
+  if (m < 1440) return `hace ${Math.floor(m / 60)} h`;
+  if (m < 10080) { const d = Math.floor(m / 1440); return `hace ${d} día${d > 1 ? "s" : ""}`; }
+  return fmtHora(ms);
+}
+/* Comentarios ya leídos en este equipo (para marcar los nuevos) */
+const VISTO_K = "pendientes-visto";
+const VISTO = (() => { try { return JSON.parse(localStorage.getItem(VISTO_K)) || {}; } catch (e) { return {}; } })();
+if (!VISTO._desde) VISTO._desde = Date.now();
+function marcarVisto(id) { VISTO[id] = Date.now(); try { localStorage.setItem(VISTO_K, JSON.stringify(VISTO)); } catch (e) {} }
 
 /* Aviso abajo. accion opcional: {texto, href} */
 function toast(m, color, accion) {
@@ -509,6 +618,8 @@ function toast(m, color, accion) {
 }
 function norm(t) {
   if (t.alertDays === "" || t.alertDays == null) t = { ...t, alertDays: CONFIG.diasAvisoPorDefecto };
+  if (!Array.isArray(t.assignees) || (t.ownerUid && !t.assignees.includes(t.ownerUid))) t = { ...t, assignees: [...new Set([t.ownerUid, ...(Array.isArray(t.assignees) ? t.assignees : [])].filter(Boolean))] };
+  if (!t.extra || typeof t.extra !== "object" || Array.isArray(t.extra)) t = { ...t, extra: {} };
   const s = VIEJOS[t.status] || t.status;
   return EST[s] ? (s === t.status ? t : { ...t, status: s }) : { ...t, status: "pendiente" };
 }
@@ -595,7 +706,7 @@ function mostrarError(e) {
 }
 
 function apiDemo() {
-  const K = "pendientes-demo-v4";
+  const K = "pendientes-demo-v5";
   let st = null;
   try { st = JSON.parse(localStorage.getItem(K)); } catch (e) {}
   if (!st) {
@@ -608,12 +719,12 @@ function apiDemo() {
         { id: "p4", name: "Jorge Díaz", email: "", cargo: "Supervisor" }
       ],
       spaces: [
-        { id: "s1", name: "Mantención", color: COLORES[0], createdAt: 1 },
-        { id: "s2", name: "Bodega", color: COLORES[1], createdAt: 2 },
-        { id: "s3", name: "Seguridad", color: COLORES[2], createdAt: 3 }
+        { id: "s1", name: "Mantención", color: COLORES[0], createdAt: 1, grupo: "equipos" },
+        { id: "s2", name: "Bodega", color: COLORES[1], createdAt: 2, grupo: "varios" },
+        { id: "s3", name: "Acreditaciones", color: COLORES[2], createdAt: 3, grupo: "operadores" }
       ],
       tasks: [
-        { id: "t1", title: "Cambio de neumáticos camioneta 12", spaceId: "s1", ownerUid: "p2", due: d(-2), status: "pendiente", priority: "alta", alertDays: 3, desc: "Coordinar con proveedor.", checklist: [{ id: "a", text: "Cotizar", done: true }, { id: "b", text: "Agendar", done: false }], comments: [], createdAt: 1, createdBy: "u1" },
+        { id: "t1", title: "Cambio de neumáticos camioneta 12", spaceId: "s1", ownerUid: "p2", assignees: ["p2", "p4"], extra: { equipo: "CAM-12", tipo: "Neumáticos" }, due: d(-2), status: "pendiente", priority: "alta", alertDays: 3, desc: "Coordinar con proveedor.", checklist: [{ id: "a", text: "Cotizar", done: true }, { id: "b", text: "Agendar", done: false }], comments: [{ id: "c1", by: "p4", at: Date.now() - 864e5, text: "El proveedor llega el jueves en la mañana." }], createdAt: 1, createdBy: "u1" },
         { id: "t2", title: "Reponer filtros de aire", spaceId: "s2", ownerUid: "u1", due: d(1), status: "pendiente", priority: "media", alertDays: 3, checklist: [], comments: [], createdAt: 2, createdBy: "u1" },
         { id: "t3", title: "Charla de 5 minutos: cinturón de seguridad", spaceId: "s3", ownerUid: "p3", due: d(6), status: "programada", priority: "media", alertDays: 2, checklist: [], comments: [], createdAt: 3, createdBy: "u1" },
         { id: "t4", title: "Inventario de lubricantes", spaceId: "s2", ownerUid: "p2", due: d(-6), status: "realizada", doneAt: d(-7), priority: "baja", checklist: [], comments: [], createdAt: 4, createdBy: "u1" },
@@ -667,7 +778,7 @@ const S = {
   view: "inicio",          // inicio | tabla | tablero | calendario | estadisticas
   q: "", fEstado: "recientes", fResp: "", agrupar: "estado",
   mes: (() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); })(),
-  abierto: null, nuevoGrupo: false, menu: false
+  abierto: null, nuevoGrupo: false, menu: false, filtroConv: "todo"
 };
 try {
   const g = JSON.parse(localStorage.getItem("pendientes-ui-v3") || "{}");
@@ -696,7 +807,28 @@ const nombre = id => { const u = usuario(id); return u ? (u.name || u.email || "
 const primerNombre = id => nombre(id).split(" ")[0];
 const correoDe = id => { const c = canon(id); return mail(usuario(c)) || mail(usuario(id)); };
 const grupo = id => S.spaces.find(s => s.id === id);
-const esMio = t => !!S.user && canon(t.ownerUid) === S.user.uid;
+const temaDe = t => { const f = grupo(t.spaceId); return f ? temaFam(f) : null; };
+const temaScope = () => String(S.scope).startsWith("tema:") ? TM[S.scope.slice(5)] : null;
+const famsDe = k => S.spaces.filter(f => temaFam(f).k === k).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+/* Responsables de un pendiente: el primero es el principal */
+const resps = t => [...new Set([t.ownerUid, ...(Array.isArray(t.assignees) ? t.assignees : [])].filter(Boolean))];
+const tieneA = (t, id) => resps(t).some(r => canon(r) === id);
+const esMio = t => !!S.user && tieneA(t, S.user.uid);
+const nombresResp = t => resps(t).length ? resps(t).map(nombre).join(", ") : "Sin asignar";
+const correosDe = t => [...new Set(resps(t).map(correoDe).filter(Boolean))];
+const comentarios = t => (t.comments || []).filter(c => !c.sys && !c.borrado);
+const noLeidos = t => comentarios(t).filter(c => c.by !== S.user.uid && c.at > (VISTO[t.id] || VISTO._desde)).length;
+function avatares(t, size = 24, max = 3) {
+  const r = resps(t);
+  if (!r.length) return avatar("", size);
+  return `<span class="avs">${r.slice(0, max).map(id => avatar(id, size)).join("")}${r.length > max ? `<span class="mas">+${r.length - max}</span>` : ""}</span>`;
+}
+function resumenExtra(t) {
+  const tm = temaDe(t); if (!tm) return "";
+  const x = t.extra || {};
+  const v = tm.campos.filter(c => c.k !== "vence" && x[c.k]).slice(0, 2).map(c => `<span class="xchip" style="--c:${tm.c}">${esc(x[c.k])}</span>`).join("");
+  return v ? `<span class="xchips">${v}</span>` : "";
+}
 function colorDe(id) { return COLORES[[...String(id || "x")].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORES.length]; }
 function avatar(id, size = 26) {
   const u = usuario(canon(id)) || usuario(id);
@@ -707,8 +839,8 @@ const pill = (t, boton) => { const e = EST[t.status]; return boton ? `<button cl
 const seg = t => `<div class="seg" role="group" aria-label="Estado">${ESTADOS.map(e => `<button class="${t.status === e.k ? "on" : ""}" style="--c:${e.c}" data-set="${e.k}" data-tid="${esc(t.id)}" aria-pressed="${t.status === e.k}" title="${e.l}">${ic(e.ico)}<span>${e.l}</span></button>`).join("")}</div>`;
 const detalle = t => t.desc && t.desc.trim() ? `<p class="tdesc">${esc(t.desc.trim())}</p>` : "";
 const btnAvanzar = t => { const n = siguiente(t); return n ? `<button class="adv" style="--c:${n.c}" data-avanzar="${esc(t.id)}">${ic(n.ico)}${esc(n.accion)}</button>` : ""; };
-const btnResp = (t, size = 22, corto) => `<button class="cb person ${t.ownerUid ? "" : "vacio"}" data-menu="resp" data-tid="${esc(t.id)}" title="Cambiar responsable">${avatar(t.ownerUid, size)}${esc(corto ? primerNombre(t.ownerUid) : nombre(t.ownerUid))}</button>`;
-const btnGrupo = t => { const g = grupo(t.spaceId); return `<button class="cb spc ${g ? "" : "vacio"}" data-menu="grupo" data-tid="${esc(t.id)}" title="Cambiar familia">${g ? `<span class="dot" style="background:${esc(g.color)}"></span>${esc(g.name)}` : "+ Familia"}</button>`; };
+const btnResp = (t, size = 22, corto) => { const r = resps(t); return `<button class="cb person ${r.length ? "" : "vacio"}" data-menu="resp" data-tid="${esc(t.id)}" title="${esc(nombresResp(t))} · toca para cambiar">${avatares(t, size)}${esc(!r.length ? "Sin asignar" : (corto ? primerNombre(r[0]) : nombre(r[0])) + (r.length > 1 ? ` +${r.length - 1}` : ""))}</button>`; };
+const btnGrupo = t => { const g = grupo(t.spaceId); return `<button class="cb spc ${g ? "" : "vacio"}" data-menu="grupo" data-tid="${esc(t.id)}" title="${g ? esc(temaFam(g).l + " › " + g.name) + " · toca para cambiar" : "Elegir familia"}">${g ? `<span class="dot" style="background:${esc(g.color)}"></span>${esc(g.name)}` : "+ Familia"}</button>`; };
 const btnCrit = t => { const c = crit(t); return `<button class="crit" style="--c:${c.c}" data-menu="crit" data-tid="${esc(t.id)}" title="Cambiar criticidad">${ic("flag")}${c.l}</button>`; };
 const segCrit = t => `<div class="seg crit3" role="group" aria-label="Criticidad">${CRIT.map(c => `<button class="${crit(t).k === c.k ? "on" : ""}" style="--c:${c.c}" data-setcrit="${c.k}" data-tid="${esc(t.id)}" aria-pressed="${crit(t).k === c.k}">${ic("flag")}<span>${c.l}</span></button>`).join("")}</div>`;
 const btnFecha = t => `<button class="cb due ${alerta(t)} ${t.due || hecho(t) ? "" : "vacio"}" data-menu="fecha" data-tid="${esc(t.id)}" title="Cambiar fecha">${esc(textoPlazo(t) === "Sin fecha" ? "+ Fecha" : textoPlazo(t))}</button>`;
@@ -736,7 +868,7 @@ function mensajeError(e) {
   if (e && e.code === "permission-denied") return "No tienes permiso. Pídele al administrador que agregue tu correo.";
   return "Error: " + ((e && e.message) || "no se pudo completar");
 }
-const historial = (t, texto) => [...(t.comments || []), { by: S.user.uid, at: Date.now(), text: texto, sys: true }];
+const historial = (t, texto) => [...(t.comments || []), { id: "h" + uidCorto(), by: S.user.uid, at: Date.now(), text: texto, sys: true }];
 
 /* ---- cambios con registro en el historial ---- */
 function cambiarEstado(t, k) {
@@ -746,13 +878,39 @@ function cambiarEstado(t, k) {
   toast(`"${(t.title || "Sin título").slice(0, 40)}" pasó a ${a.l}`, a.c);
   refrescar();
 }
-function asignar(t, id) {
-  if ((t.ownerUid || "") === (id || "")) return;
-  parchar(t.id, { ownerUid: id || "", comments: historial(t, `responsable: ${nombre(t.ownerUid)} → ${nombre(id)}`) }, true);
-  const correo = correoDe(id);
-  if (id && canon(id) !== S.user.uid && correo) toast(`Asignado a ${nombre(id)}.`, "var(--prog)", { texto: "Avisarle por Gmail →", href: linkGmail(correo, "Te asigné un pendiente: " + (t.title || ""), cuerpoRecordatorio(t, true)) });
-  else toast(id ? `Asignado a ${nombre(id)}` : "Quedó sin responsable", "var(--prog)");
+/* Agrega o quita a una persona de los responsables (puede haber varias) */
+function asignar(t, id, cerrar) {
+  const r = resps(t);
+  if (!id) { if (!r.length) return; parchar(t.id, { ownerUid: "", assignees: [], comments: historial(t, "quitó a todos los responsables") }, true); toast("Quedó sin responsables", "var(--prog)"); }
+  else if (r.includes(id)) {
+    const n = r.filter(x => x !== id);
+    parchar(t.id, { ownerUid: n[0] || "", assignees: n, comments: historial(t, `quitó a ${nombre(id)} de los responsables`) }, true);
+    toast(`${nombre(id)} ya no es responsable`, "var(--prog)");
+  } else {
+    const n = [...r, id];
+    parchar(t.id, { ownerUid: n[0], assignees: n, comments: historial(t, `agregó a ${nombre(id)} como responsable`) }, true);
+    const correo = correoDe(id);
+    if (canon(id) !== S.user.uid && correo) toast(`${nombre(id)} agregado.`, "var(--prog)", { texto: "Avisarle por Gmail →", href: linkGmail(correo, "Te asigné un pendiente: " + (t.title || ""), cuerpoRecordatorio(t, true, id)) });
+    else toast(`${nombre(id)} agregado`, "var(--prog)");
+  }
+  if (cerrar) { refrescar(); return; }
+  render(); if (S.abierto) pintarPanel();
+  const pop = $("#pop"); if (pop && pop.dataset.tipo === "resp") pintarListaResp(t, ($("#popq") || {}).value || "");
+}
+function hacerPrincipal(t, id) {
+  const r = resps(t); if (r[0] === id) return;
+  const n = [id, ...r.filter(x => x !== id)];
+  parchar(t.id, { ownerUid: id, assignees: n, comments: historial(t, `dejó a ${nombre(id)} como responsable principal`) }, true);
   refrescar();
+}
+function cambiarExtra(t, k, v) {
+  const tm = temaDe(t); if (!tm) return;
+  const c = tm.campos.find(x => x.k === k); if (!c) return;
+  const antes = (t.extra || {})[k] || "";
+  if (antes === v) return;
+  const val = c.tipo === "date" ? fmt(v) : v;
+  parchar(t.id, { extra: { ...(t.extra || {}), [k]: v }, comments: historial(t, `${c.l.toLowerCase()}: ${val || "vacío"}`) }, true);
+  pintarMain();
 }
 function moverGrupo(t, id) {
   if ((t.spaceId || "") === (id || "")) return;
@@ -780,9 +938,9 @@ async function crearPersona(name, email, cargo) {
   api.guardar("people", id, p).catch(e => toast(mensajeError(e), "var(--late)"));
   return id;
 }
-function crearGrupo(name) {
+function crearGrupo(name, tema) {
   const id = api.nuevoId("spaces"), color = COLORES[S.spaces.length % COLORES.length];
-  const g = { name: name.trim(), color, createdAt: Date.now(), createdBy: S.user.uid };
+  const g = { name: name.trim(), color, createdAt: Date.now(), createdBy: S.user.uid, grupo: TM[tema] ? tema : "varios" };
   S.spaces.push({ ...g, id });
   api.guardar("spaces", id, g).catch(e => toast(mensajeError(e), "var(--late)"));
   return id;
@@ -797,8 +955,8 @@ async function borrarGrupo(id) {
   render();
 }
 async function borrarPersona(id) {
-  const n = S.tasks.filter(t => t.ownerUid === id).length;
-  S.tasks.filter(t => t.ownerUid === id).forEach(t => parchar(t.id, { ownerUid: "" }, true));
+  const n = S.tasks.filter(t => resps(t).includes(id)).length;
+  S.tasks.filter(t => resps(t).includes(id)).forEach(t => { const r = resps(t).filter(x => x !== id); parchar(t.id, { ownerUid: r[0] || "", assignees: r }, true); });
   S.people = S.people.filter(p => p.id !== id);
   await api.borrar("people", id).catch(e => toast(mensajeError(e), "var(--late)"));
   toast(n ? `Persona eliminada. ${n} pendiente${n > 1 ? "s quedaron" : " quedó"} sin responsable.` : "Persona eliminada");
@@ -810,13 +968,14 @@ async function borrarPersona(id) {
    ========================================================================= */
 function tareasDelAlcance() {
   if (S.scope === "mios") return S.tasks.filter(esMio);
+  if (temaScope()) return S.tasks.filter(t => (temaDe(t) || {}).k === temaScope().k);
   if (grupo(S.scope)) return S.tasks.filter(t => t.spaceId === S.scope);
   return S.tasks;
 }
 function pasaBusqueda(t) {
   const q = S.q.trim().toLowerCase();
-  if (S.fResp && (canon(t.ownerUid) || "-") !== S.fResp) return false;
-  if (q && !`${t.title} ${t.desc || ""} ${nombre(t.ownerUid)} ${(grupo(t.spaceId) || {}).name || ""}`.toLowerCase().includes(q)) return false;
+  if (S.fResp && (S.fResp === "-" ? resps(t).length : !tieneA(t, S.fResp))) return false;
+  if (q && !`${t.title} ${t.desc || ""} ${nombresResp(t)} ${(grupo(t.spaceId) || {}).name || ""} ${(temaDe(t) || {}).l || ""} ${Object.values(t.extra || {}).join(" ")} ${comentarios(t).map(c => c.text).join(" ")}`.toLowerCase().includes(q)) return false;
   return true;
 }
 function filtradas() {
@@ -899,7 +1058,14 @@ function pintarSide() {
   const el = $("#side"); if (!el) return;
   const nAtras = S.tasks.filter(t => esMio(t) && alerta(t) === "late").length;
   const nb = (id, ico, txt, n, hot) => `<button class="${S.scope === id ? "on" : ""}" data-scope="${esc(id)}">${ic(ico)}<span>${esc(txt)}</span>${n ? `<span class="n${hot ? " hot" : ""}">${n}</span>` : ""}</button>`;
-  const grupos = [...S.spaces].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+  const temas = TEMAS.map(tm => {
+    const fams = famsDe(tm.k), k = "tema:" + tm.k;
+    const n = S.tasks.filter(t => (temaDe(t) || {}).k === tm.k && abierto(t)).length;
+    return `<button class="tmb ${S.scope === k ? "on" : ""}" data-scope="${k}"><span class="ti" style="background:${tm.c}">${ic(tm.ico)}</span><span>${tm.l}</span><span class="n">${n || ""}</span></button>
+      ${fams.map(s => `<button class="fam ${S.scope === s.id ? "on" : ""}" data-scope="${esc(s.id)}"><span class="dot" style="background:${esc(s.color || COLORES[0])}"></span><span>${esc(s.name || "Sin nombre")}</span><span class="n">${S.tasks.filter(t => t.spaceId === s.id && abierto(t)).length || ""}</span></button>`).join("")}
+      ${S.nuevoGrupo === tm.k ? `<form class="newspace" data-f="grupo" data-tema="${tm.k}" style="padding:4px 6px 4px 22px"><input id="nuevoGrp" placeholder="Familia de ${tm.l} y Enter" maxlength="50"></form>`
+        : esSuper() ? `<button class="addf" data-a="nuevoGrupo" data-tema="${tm.k}">${ic("plus")}<span>Familia en ${tm.l}</span></button>` : ""}`;
+  }).join("");
   el.innerHTML = `
     <div class="brand"><span class="logo">${ic("check")}</span><span>${esc(CONFIG.appNombre)}</span></div>
     <nav class="nav">
@@ -907,12 +1073,8 @@ function pintarSide() {
       ${nb("mios", "user", "Mis pendientes", nAtras || S.tasks.filter(t => esMio(t) && abierto(t)).length, !!nAtras)}
       ${nb("equipo", "users", "Personas y familias", 0)}
     </nav>
-    <div class="sec">FAMILIAS ${esSuper() ? `<button data-a="nuevoGrupo" title="Nueva familia" aria-label="Nueva familia">${ic("plus")}</button>` : ""}</div>
-    <nav class="nav">
-      ${grupos.map(s => `<button class="${S.scope === s.id ? "on" : ""}" data-scope="${esc(s.id)}"><span class="dot" style="background:${esc(s.color || COLORES[0])}"></span><span>${esc(s.name || "Sin nombre")}</span><span class="n">${S.tasks.filter(t => t.spaceId === s.id && abierto(t)).length || ""}</span></button>`).join("")}
-      ${S.nuevoGrupo ? `<form class="newspace" data-f="grupo" style="padding:4px 6px"><input id="nuevoGrp" placeholder="Nombre y Enter" maxlength="50"></form>` : ""}
-      ${!grupos.length && !S.nuevoGrupo ? `<p style="font-size:13px;opacity:.7;padding:4px 10px;margin:0">Crea familias para separar áreas, obras o proyectos.</p>` : ""}
-    </nav>
+    <div class="sec">SUBTEMAS Y FAMILIAS</div>
+    <nav class="nav">${temas}</nav>
     <div class="foot nav">
       ${SHEET_URL ? `<a class="lnk" href="${esc(SHEET_URL)}" target="_blank" rel="noopener">${ic("list")}<span>Abrir planilla de Google</span></a>` : ""}
       ${DEMO ? "" : `<button data-a="miClave">${ic("key")}<span>Cambiar mi clave</span></button>`}
@@ -926,18 +1088,18 @@ function pintarSide() {
 function pintarMain() {
   const el = $("#main"); if (!el) return;
   if (S.scope === "equipo") { el.innerHTML = cabeceraSimple("Personas y familias", esSuper() ? "Como Super puedes agregar usuarios y editar personas y familias." : "Personas y familias del equipo.") + `<div class="view">${vistaEquipo()}</div>`; return; }
-  const g = grupo(S.scope);
-  if (S.scope !== "todos" && S.scope !== "mios" && !g) S.scope = "todos";
-  const titulo = S.scope === "mios" ? "Mis pendientes" : "Todo el equipo";
+  const g = grupo(S.scope), tsc = temaScope();
+  if (S.scope !== "todos" && S.scope !== "mios" && !g && !tsc) S.scope = "todos";
+  const titulo = S.scope === "mios" ? "Mis pendientes" : tsc ? tsc.l : "Todo el equipo";
   const base = tareasDelAlcance();
   const nAlert = base.filter(t => ["late", "soon"].includes(alerta(t))).length;
   const tabs = [["inicio", "home", "Inicio"], ["tabla", "list", "Lista"], ["tablero", "board", "Tablero"], ["calendario", "cal", "Calendario"], ["estadisticas", "chart", "Estadísticas"]];
   el.innerHTML = `
   <div class="top">
-    <div class="crumb"><button class="ib menu" data-a="menu" aria-label="Abrir menú">${ic("menu")} Menú</button><span>${g ? (esSuper() ? "Familia · toca el nombre o el color para editarla" : "Familia") : "Vista general"}</span><span class="sync" id="sync">${S.loaded ? "" : "Cargando…"}</span></div>
+    <div class="crumb"><button class="ib menu" data-a="menu" aria-label="Abrir menú">${ic("menu")} Menú</button><span>${g ? `${esc(temaFam(g).l)} › Familia${esSuper() ? " · toca el nombre o el color para editarla" : ""}` : tsc ? "Subtema · " + esc(tsc.ayuda) : "Vista general"}</span><span class="sync" id="sync">${S.loaded ? "" : "Cargando…"}</span></div>
     <div class="ttl">${g
       ? (esSuper() ? `<button class="dot" style="background:${esc(g.color || COLORES[0])}" data-a="colorGrp" data-gid="${esc(g.id)}" title="Cambiar color" aria-label="Cambiar color"></button><input id="grpNombre" value="${esc(g.name)}" aria-label="Nombre de la familia" maxlength="50"><button class="ib danger" data-a="borrarGrp" data-gid="${esc(g.id)}">${ic("trash")}<span>Eliminar familia</span></button>` : `<span class="dot" style="background:${esc(g.color || COLORES[0])};width:20px;height:20px;border-radius:6px"></span><h1>${esc(g.name)}</h1>`)
-      : `<h1>${esc(titulo)}</h1>`}</div>
+      : tsc ? `<span class="ti" style="background:${tsc.c};color:#fff;width:34px;height:34px;border-radius:10px;display:grid;place-items:center">${ic(tsc.ico)}</span><h1>${esc(titulo)}</h1>` : `<h1>${esc(titulo)}</h1>`}</div>
     <div class="tabs" role="tablist">${tabs.map(([k, i, l]) => `<button role="tab" class="${S.view === k ? "on" : ""}" data-view="${k}">${ic(i)}${l}${k === "inicio" && nAlert ? `<span class="badge">${nAlert}</span>` : ""}</button>`).join("")}</div>
     ${["tabla", "tablero", "calendario"].includes(S.view) ? barraHerramientas() : ""}
   </div>
@@ -947,7 +1109,7 @@ function cabeceraSimple(t, sub) {
   return `<div class="top"><div class="crumb"><button class="ib menu" data-a="menu">${ic("menu")} Menú</button><span class="sync" id="sync"></span></div><div class="ttl"><h1>${esc(t)}</h1></div><p class="sub">${esc(sub)}</p></div>`;
 }
 function barraHerramientas() {
-  const ids = [...new Set(tareasDelAlcance().map(t => canon(t.ownerUid) || "-"))];
+  const ids = [...new Set(tareasDelAlcance().flatMap(t => resps(t).length ? resps(t).map(canon) : ["-"]))];
   const ops = [["recientes", "Abiertos y realizadas del mes"], ["abiertos", "Solo abiertos"], ["late", "Atrasados"], ["soon", "Por vencer"], ...ESTADOS.map(e => [e.k, "Solo " + e.plural.toLowerCase()]), ["todos", "Todo el historial"]];
   return `<div class="tools">
     <input type="search" id="q" placeholder="Buscar…" value="${esc(S.q)}" aria-label="Buscar">
@@ -955,7 +1117,7 @@ function barraHerramientas() {
     <select id="fResp" aria-label="Filtrar por responsable"><option value="">Todos los responsables</option>
       ${ids.map(id => `<option value="${esc(id)}" ${S.fResp === id ? "selected" : ""}>${esc(id === "-" ? "Sin asignar" : nombre(id))}</option>`).join("")}</select>
     ${S.view === "tabla" ? `<select id="agrupar" aria-label="Agrupar">
-      ${[["estado", "Agrupar por estado"], ["resp", "Agrupar por responsable"], ["grupo", "Agrupar por familia"], ["crit", "Agrupar por criticidad"], ["urgencia", "Agrupar por urgencia"], ["no", "Sin agrupar"]].map(([k, l]) => `<option value="${k}" ${S.agrupar === k ? "selected" : ""}>${l}</option>`).join("")}</select>` : ""}
+      ${[["estado", "Agrupar por estado"], ["resp", "Agrupar por responsable"], ["tema", "Agrupar por subtema"], ["grupo", "Agrupar por familia"], ["crit", "Agrupar por criticidad"], ["urgencia", "Agrupar por urgencia"], ["no", "Sin agrupar"]].map(([k, l]) => `<option value="${k}" ${S.agrupar === k ? "selected" : ""}>${l}</option>`).join("")}</select>` : ""}
     <button class="btn pri" data-a="nueva">${ic("plus")}Nuevo</button>
   </div>`;
 }
@@ -967,8 +1129,9 @@ function vistaActual() {
 /* ---------- INICIO: panel de control ---------- */
 function filaMini(t) {
   const a = alerta(t), g = grupo(t.spaceId);
-  return `<div class="row" data-open="${esc(t.id)}" tabindex="0">${avatar(t.ownerUid, 30)}
-    <div class="g"><b>${esc(t.title || "Sin título")}</b><small><span class="crit" style="--c:${crit(t).c};padding:0 7px;font-size:11px">${crit(t).l}</span><span>${esc(primerNombre(t.ownerUid))}</span>${g ? `<span class="spc"><span class="dot" style="background:${esc(g.color)};width:8px;height:8px"></span>${esc(g.name)}</span>` : ""}</small></div>
+  const r = resps(t), nl = noLeidos(t);
+  return `<div class="row" data-open="${esc(t.id)}" tabindex="0">${avatares(t, 30, 2)}
+    <div class="g"><b>${esc(t.title || "Sin título")}${nl ? ` <small class="nuevo" style="color:var(--brand)">💬 ${nl} nuevo${nl > 1 ? "s" : ""}</small>` : ""}</b><small><span class="crit" style="--c:${crit(t).c};padding:0 7px;font-size:11px">${crit(t).l}</span><span>${esc(r.length ? primerNombre(r[0]) + (r.length > 1 ? ` +${r.length - 1}` : "") : "Sin asignar")}</span>${g ? `<span class="spc"><span class="dot" style="background:${esc(g.color)};width:8px;height:8px"></span>${esc(g.name)}</span>` : ""}</small></div>
     ${t.due || hecho(t) ? `<span class="chipd ${a}">${esc(textoPlazo(t, true) || fmt(t.due))}</span>` : ""}
     <div class="rs">${seg(t)}</div></div>`;
 }
@@ -984,8 +1147,16 @@ function vistaInicio() {
   const flujo = ESTADOS.map(e => `<button class="fcard" style="--c:${e.c}" data-ir="${e.k}">
       <span class="ico">${ic(e.ico)}</span><b>${e.k === "realizada" ? realMes : cuenta(e.k)}</b><span>${e.k === "realizada" ? "Realizadas este mes" : e.plural}</span>
       <small>${e.k === "realizada" ? `${cuenta("realizada")} en total` : e.ayuda}</small></button>`).join("");
-  const avisar = lista => { const correos = [...new Set(lista.map(t => correoDe(t.ownerUid)).filter(Boolean))]; return correos.length ? `<a class="btn sm" style="margin-top:10px" target="_blank" rel="noopener" href="${esc(linkGmail(correos.join(","), "Pendientes que necesitan atención", cuerpoResumen(lista)))}">${ic("mail")}Avisar a los responsables por Gmail</a>` : ""; };
-  const grpTarj = S.scope === "todos" || S.scope === "mios" ? S.spaces.map(s => {
+  const avisar = lista => { const correos = [...new Set(lista.flatMap(correosDe))]; return correos.length ? `<a class="btn sm" style="margin-top:10px" target="_blank" rel="noopener" href="${esc(linkGmail(correos.join(","), "Pendientes que necesitan atención", cuerpoResumen(lista)))}">${ic("mail")}Avisar a los responsables por Gmail</a>` : ""; };
+  const tsc = temaScope();
+  const temTarj = S.scope === "todos" || S.scope === "mios" ? TEMAS.map(tm => {
+    const T = L.filter(t => (temaDe(t) || {}).k === tm.k), tot = T.length;
+    const n = k => T.filter(t => t.status === k).length, la = T.filter(t => alerta(t) === "late").length;
+    return `<button class="scard" data-scope="tema:${tm.k}" style="border-top:4px solid ${tm.c}"><span class="h">${chipTema(tm)}<small>${tot ? Math.round(n("realizada") * 100 / tot) + "% realizado" : "sin pendientes"}</small></span>
+      <span class="stack">${ESTADOS.map(e => n(e.k) ? `<i style="width:${n(e.k) * 100 / tot}%;background:${e.c}"></i>` : "").join("")}</span>
+      <span class="l"><span>${tot - n("realizada")} abiertos · ${famsDe(tm.k).length} familia${famsDe(tm.k).length === 1 ? "" : "s"}</span>${la ? `<span style="color:var(--late);font-weight:700">${la} atrasado${la > 1 ? "s" : ""}</span>` : ""}</span></button>`;
+  }).join("") : "";
+  const grpTarj = S.scope === "todos" || S.scope === "mios" || tsc ? S.spaces.filter(s => !tsc || temaFam(s).k === tsc.k).map(s => {
     const T = L.filter(t => t.spaceId === s.id); if (!T.length) return "";
     const n = k => T.filter(t => t.status === k).length, tot = T.length;
     const la = T.filter(t => alerta(t) === "late").length;
@@ -994,7 +1165,7 @@ function vistaInicio() {
       <span class="l"><span>${tot - n("realizada")} abiertos</span>${la ? `<span style="color:var(--late);font-weight:700">${la} atrasado${la > 1 ? "s" : ""}</span>` : ""}</span></button>`;
   }).join("") : "";
   const ab = L.filter(abierto);
-  const gente = [...new Set(ab.map(t => canon(t.ownerUid)))].map(id => ({ id, ab: ab.filter(t => canon(t.ownerUid) === id).length, la: ab.filter(t => canon(t.ownerUid) === id && alerta(t) === "late").length }))
+  const gente = [...new Set(ab.flatMap(t => resps(t).length ? resps(t).map(canon) : [""]))].map(id => ({ id, ab: ab.filter(t => id ? tieneA(t, id) : !resps(t).length).length, la: ab.filter(t => (id ? tieneA(t, id) : !resps(t).length) && alerta(t) === "late").length }))
     .sort((a, b) => b.la - a.la || b.ab - a.ab);
   return `
   <div class="hello"><div><h2>${saludo}, ${esc(S.user.name.split(" ")[0])} 👋</h2><p>${esc(cap(new Date().toLocaleDateString(CONFIG.idioma, { weekday: "long", day: "numeric", month: "long" })))} · ${late.length ? `<b style="color:var(--late)">${late.length} atrasado${late.length > 1 ? "s" : ""}</b>` : "nada atrasado"} · ${soon.length} por vencer</p></div>
@@ -1012,17 +1183,18 @@ function vistaInicio() {
   </div>
   <section class="pnl"><h3><span class="ic" style="--c:var(--prog)">${ic("calcheck")}</span>${S.scope === "todos" ? "Mis próximos compromisos" : "Próximos compromisos"}<span class="n">${misProx.length}</span></h3>
     ${misProx.length ? misProx.map(filaMini).join("") : `<p class="empty" style="padding:16px 0">${S.scope === "todos" ? "No tienes otros pendientes asignados." : "No hay otros compromisos abiertos."}</p>`}</section>
+  ${temTarj ? `<h3 class="secT">${ic("folder")}Avance por subtema</h3><div class="tcards">${temTarj}</div>` : ""}
   ${grpTarj ? `<h3 class="secT">${ic("folder")}Avance por familia</h3><div class="spaces">${grpTarj}</div>` : ""}
   ${gente.length ? `<h3 class="secT">${ic("users")}Carga del equipo</h3><div class="team">${gente.map(p => `<button class="tm" data-persona="${esc(p.id || "-")}">${avatar(p.id, 34)}<span><b>${esc(nombre(p.id))}</b><small>${p.ab} abierto${p.ab > 1 ? "s" : ""}</small>${p.la ? ` <small class="hot">· ${p.la} atrasado${p.la > 1 ? "s" : ""}</small>` : ""}</span></button>`).join("")}</div>` : ""}`;
 }
 
 /* ---------- LISTA ---------- */
 function filaTabla(t) {
-  const a = alerta(t), cl = t.checklist || [], nc = (t.comments || []).filter(c => !c.sys).length;
+  const a = alerta(t), cl = t.checklist || [], nc = comentarios(t).length, nl = noLeidos(t);
   const prog = cl.length ? `${cl.filter(x => x.done).length}/${cl.length}` : "";
-  const conGrp = S.scope === "todos" || S.scope === "mios";
+  const conGrp = !grupo(S.scope);
   return `<tr class="t ${a} ${hecho(t) ? "isdone" : ""}" data-open="${esc(t.id)}" tabindex="0">
-    <td class="c-name"><span class="tname">${esc(t.title || "Sin título")}${prog ? `<small>☑ ${prog}</small>` : ""}${nc ? `<small>💬 ${nc}</small>` : ""}</span>${detalle(t)}</td>
+    <td class="c-name"><span class="tname">${esc(t.title || "Sin título")}${prog ? `<small>☑ ${prog}</small>` : ""}${nc ? `<small class="${nl ? "nuevo" : ""}" title="${nl ? nl + " comentario(s) nuevo(s)" : "Comentarios"}">💬 ${nc}${nl ? " · nuevo" : ""}</small>` : ""}${resumenExtra(t)}</span>${detalle(t)}</td>
     <td class="c-x">${btnResp(t)}</td>
     <td class="c-x">${btnFecha(t)}</td>
     <td class="c-x">${btnCrit(t)}</td>
@@ -1032,7 +1204,8 @@ function filaTabla(t) {
 }
 function claveGrupo(t) {
   switch (S.agrupar) {
-    case "resp": return nombre(canon(t.ownerUid));
+    case "resp": return resps(t).length ? resps(t).map(id => nombre(canon(id))).join(" + ") : "Sin asignar";
+    case "tema": return (temaDe(t) || {}).l || "Sin subtema";
     case "grupo": return (grupo(t.spaceId) || {}).name || "Sin familia";
     case "urgencia": return { late: "Atrasados", soon: "Por vencer", fine: "Al día", none: "Sin fecha", ok: "Realizadas" }[alerta(t)];
     case "estado": return t.status;
@@ -1043,17 +1216,18 @@ function claveGrupo(t) {
 function vistaTabla() {
   const f = ordenar(filtradas());
   if (!f.length) return `<p class="empty">No hay pendientes con estos filtros.</p>`;
-  const conGrp = S.scope === "todos" || S.scope === "mios";
-  const head = `<thead><tr><th>Tarea y detalle</th><th>Responsable</th><th>Compromiso</th><th>Criticidad</th>${conGrp ? "<th>Familia</th>" : ""}<th style="text-align:right">Estado</th></tr></thead>`;
+  const conGrp = !grupo(S.scope);
+  const head = `<thead><tr><th>Tarea y detalle</th><th>Responsables</th><th>Compromiso</th><th>Criticidad</th>${conGrp ? "<th>Familia</th>" : ""}<th style="text-align:right">Estado</th></tr></thead>`;
   if (S.agrupar === "no") return `<div class="tblw"><table class="tbl">${head}<tbody>${f.map(filaTabla).join("")}</tbody></table></div>`;
   const g = new Map();
   if (S.agrupar === "estado") ESTADOS.forEach(e => g.set(e.k, []));
   if (S.agrupar === "crit") [...CRIT].reverse().forEach(c => g.set("Criticidad " + c.l.toLowerCase(), []));
+  if (S.agrupar === "tema") TEMAS.forEach(tm => g.set(tm.l, []));
   f.forEach(t => { const k = claveGrupo(t); if (!g.has(k)) g.set(k, []); g.get(k).push(t); });
   const cols = conGrp ? 7 : 6;
-  const titulo = k => S.agrupar === "estado" ? `<span class="st" style="--c:${EST[k].c}">${EST[k].plural}</span>` : `<b>${esc(k)}</b>`;
+  const titulo = k => S.agrupar === "estado" ? `<span class="st" style="--c:${EST[k].c}">${EST[k].plural}</span>` : S.agrupar === "tema" && TEMAS.find(x => x.l === k) ? chipTema(TEMAS.find(x => x.l === k)) : `<b>${esc(k)}</b>`;
   return `<div class="tblw"><table class="tbl">${head}<tbody>${[...g].filter(([, a]) => a.length).map(([k, a]) => `<tr class="gh"><td colspan="${cols}">${titulo(k)}<span class="cnt">${a.length}</span></td></tr>${a.map(filaTabla).join("")}`).join("")}</tbody></table></div>
-    <p class="sub" style="font-size:13px;margin-top:10px">Cambia el estado con los 3 botones de la derecha. Toca el responsable, la fecha, la criticidad o la familia para cambiarlos ahí mismo, y la fila para ver o editar el detalle.</p>`;
+    <p class="sub" style="font-size:13px;margin-top:10px">Cambia el estado con los 3 botones de la derecha. Toca los responsables (puede haber varios), la fecha, la criticidad o la familia para cambiarlos ahí mismo, y la fila para ver el detalle y los comentarios.</p>`;
 }
 
 /* ---------- TABLERO ---------- */
@@ -1067,8 +1241,8 @@ function vistaTablero() {
       ${a.map(t => {
         const al = alerta(t), cl = t.checklist || [];
         return `<div class="card ${al}" draggable="true" data-drag="${esc(t.id)}" data-open="${esc(t.id)}" tabindex="0">
-          <div class="tname">${esc(t.title || "Sin título")}</div>${detalle(t)}
-          <div class="meta">${btnFecha(t)}${btnCrit(t)}${S.scope === "todos" || S.scope === "mios" ? btnGrupo(t) : ""}</div>
+          <div class="tname">${esc(t.title || "Sin título")}${comentarios(t).length ? `<small class="${noLeidos(t) ? "nuevo" : ""}">💬 ${comentarios(t).length}</small>` : ""}${resumenExtra(t)}</div>${detalle(t)}
+          <div class="meta">${btnFecha(t)}${btnCrit(t)}${!grupo(S.scope) ? btnGrupo(t) : ""}</div>
           ${cl.length ? `<div class="bar" title="Subtareas"><i style="width:${cl.filter(x => x.done).length * 100 / cl.length}%"></i></div>` : ""}
           <div class="bot"><span style="font-size:12px">${btnResp(t, 22, true)}</span></div>${seg(t)}</div>`;
       }).join("")}
@@ -1090,7 +1264,7 @@ function vistaCalendario() {
     const k = ymd(d), lista = ordenar(porDia[k] || []);
     celdas += `<div class="d ${d.getMonth() !== m.getMonth() ? "out" : ""} ${k === hoy() ? "today" : ""}" data-day="${k}">
       <span class="num">${d.getDate()}</span>
-      ${lista.slice(0, 3).map(t => `<div class="ev ${alerta(t) === "late" ? "late" : ""}" style="--c:${EST[t.status].c}" data-open="${esc(t.id)}" title="${esc(t.title)} · ${esc(EST[t.status].l)} · ${esc(nombre(t.ownerUid))}">${esc(t.title || "Sin título")}</div>`).join("")}
+      ${lista.slice(0, 3).map(t => `<div class="ev ${alerta(t) === "late" ? "late" : ""}" style="--c:${EST[t.status].c}" data-open="${esc(t.id)}" title="${esc(t.title)} · ${esc(EST[t.status].l)} · ${esc(nombresResp(t))}">${esc(t.title || "Sin título")}</div>`).join("")}
       ${lista.length > 3 ? `<span class="more">+${lista.length - 3} más</span>` : ""}</div>`;
     if (i >= 34 && (i + 1) % 7 === 0 && d.getMonth() !== m.getMonth()) break;
   }
@@ -1106,11 +1280,12 @@ function vistaCalendario() {
 function vistaEstadisticas() {
   const L = tareasDelAlcance();
   if (!L.length) return `<p class="empty">Aún no hay datos.</p>`;
+  const LR = L.flatMap(t => (resps(t).length ? resps(t) : [""]).map(r => ({ ...t, _r: r })));
   const con = L.filter(t => hecho(t) && t.due && t.doneAt);
   const pct = con.length ? Math.round(con.filter(t => t.doneAt <= t.due).length * 100 / con.length) : null;
-  const claveResp = t => canon(t.ownerUid) || "-";
-  const filas = (clave, etq, conAvatar) => {
-    const m = new Map(); L.forEach(t => { const k = clave(t); if (!m.has(k)) m.set(k, { l: etq(t), id: k, n: {}, la: 0, tot: 0, cf: 0, at: 0 }); const r = m.get(k); r.n[t.status] = (r.n[t.status] || 0) + 1; r.tot++; if (alerta(t) === "late") r.la++; if (hecho(t) && t.due && t.doneAt) { r.cf++; if (t.doneAt <= t.due) r.at++; } });
+  const claveResp = t => canon(t._r) || "-";
+  const filas = (clave, etq, conAvatar, lista = L) => {
+    const m = new Map(); lista.forEach(t => { const k = clave(t); if (!m.has(k)) m.set(k, { l: etq(t), id: k, n: {}, la: 0, tot: 0, cf: 0, at: 0 }); const r = m.get(k); r.n[t.status] = (r.n[t.status] || 0) + 1; r.tot++; if (alerta(t) === "late") r.la++; if (hecho(t) && t.due && t.doneAt) { r.cf++; if (t.doneAt <= t.due) r.at++; } });
     const R = [...m.values()].sort((a, b) => b.la - a.la || b.tot - a.tot); const max = Math.max(...R.map(r => r.tot));
     return R.map(r => `<div class="br"><span class="l">${conAvatar ? avatar(r.id === "-" ? "" : r.id, 22) : ""}${esc(r.l)}</span><span class="b" style="width:${r.tot * 100 / max}%">${ESTADOS.map(e => r.n[e.k] ? `<i style="width:${r.n[e.k] * 100 / r.tot}%;background:${e.c}" title="${e.l}: ${r.n[e.k]}"></i>` : "").join("")}</span>
       <span class="x">${r.tot} en total${r.la ? ` · <b style="color:var(--late)">${r.la} atrasados</b>` : ""}${r.cf ? ` · ${Math.round(r.at * 100 / r.cf)}% a tiempo` : ""}</span></div>`).join("");
@@ -1120,9 +1295,10 @@ function vistaEstadisticas() {
     ${ESTADOS.map(e => `<div class="fcard" style="--c:${e.c}"><span class="ico">${ic(e.ico)}</span><b>${L.filter(t => t.status === e.k).length}</b><span>${e.plural}</span><small>${Math.round(L.filter(t => t.status === e.k).length * 100 / L.length)}% del total</small></div>`).join("")}
     <div class="fcard" style="--c:var(--real)"><span class="ico">${ic("flag")}</span><b>${pct === null ? "–" : pct + "%"}</b><span>Cumplidos a tiempo</span><small>realizados antes de su fecha</small></div></div>
   <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
-    <section class="pnl"><h3><span class="ic" style="--c:var(--prog)">${ic("users")}</span>Por responsable</h3>${leg}${filas(claveResp, t => nombre(canon(t.ownerUid)), true)}</section>
+    <section class="pnl"><h3><span class="ic" style="--c:var(--prog)">${ic("users")}</span>Por responsable</h3>${leg}${filas(claveResp, t => nombre(canon(t._r)), true, LR)}</section>
+    ${S.scope === "todos" || S.scope === "mios" ? `<section class="pnl"><h3><span class="ic" style="--c:var(--prog)">${ic("folder")}</span>Por subtema</h3>${leg}${filas(t => (temaDe(t) || {}).k || "-", t => (temaDe(t) || {}).l || "Sin subtema")}</section>` : ""}
     <section class="pnl"><h3><span class="ic" style="--c:var(--c-alta)">${ic("flag")}</span>Por criticidad</h3>${leg}${filas(t => crit(t).k, t => "Criticidad " + crit(t).l.toLowerCase())}</section>
-    ${S.scope === "todos" || S.scope === "mios" ? `<section class="pnl"><h3><span class="ic" style="--c:var(--pend)">${ic("folder")}</span>Por familia</h3>${leg}${filas(t => t.spaceId || "-", t => (grupo(t.spaceId) || {}).name || "Sin familia")}</section>` : ""}
+    ${!grupo(S.scope) ? `<section class="pnl"><h3><span class="ic" style="--c:var(--pend)">${ic("folder")}</span>Por familia</h3>${leg}${filas(t => t.spaceId || "-", t => (grupo(t.spaceId) || {}).name || "Sin familia")}</section>` : ""}
   </div>`;
 }
 
@@ -1130,7 +1306,7 @@ function vistaEstadisticas() {
 function vistaEquipo() {
   const gente = personas();
   const ro0 = !esSuper();
-  const cuenta = id => S.tasks.filter(t => canon(t.ownerUid) === id && abierto(t)).length;
+  const cuenta = id => S.tasks.filter(t => tieneA(t, id) && abierto(t)).length;
   const acceso = p => {
     const ro = ro0;
     if (!p.usuario || p.activo === false) return ro ? `<span class="tag">Sin acceso</span>` : `<button class="btn sm" data-acc="${esc(p.id)}">${ic("key")}Dar acceso</button>`;
@@ -1150,6 +1326,7 @@ function vistaEquipo() {
   const filaG = g => `<tr>
     <td><button class="dotb" style="background:${esc(g.color)}" data-a="colorGrp" data-gid="${esc(g.id)}" aria-label="Cambiar color"></button></td>
     <td class="w"><input data-gedit="${esc(g.id)}" value="${esc(g.name || "")}" aria-label="Nombre de la familia"></td>
+    <td>${ro ? chipTema(temaFam(g)) : `<select data-gtema="${esc(g.id)}" aria-label="Subtema">${TEMAS.map(tm => `<option value="${tm.k}" ${temaFam(g).k === tm.k ? "selected" : ""}>${tm.l}</option>`).join("")}</select>`}</td>
     <td class="num">${S.tasks.filter(t => t.spaceId === g.id && abierto(t)).length} abiertos · ${S.tasks.filter(t => t.spaceId === g.id).length} en total</td>
     <td>${ro ? "" : `<button class="ib danger" data-a="borrarGrp" data-gid="${esc(g.id)}">${ic("trash")}<span>Eliminar</span></button>`}</td></tr>`;
   const ro = !esSuper();
@@ -1161,8 +1338,10 @@ function vistaEquipo() {
       ${ro ? "" : `<form class="addrow" data-f="persona"><input id="npNombre" placeholder="Nombre" required maxlength="60"><input id="npCorreo" type="email" placeholder="Correo (opcional)" maxlength="100"><input id="npCargo" placeholder="Cargo (opcional)" maxlength="50"><button class="btn pri">${ic("plus")}Agregar persona</button></form>`}
     </section>
     <section class="pnl"><h3><span class="ic" style="--c:var(--pend)">${ic("folder")}</span>Familias<span class="n">${S.spaces.length}</span></h3>
-      <table class="ptab"><tbody>${S.spaces.map(filaG).join("") || `<tr><td colspan="4" class="num">Todavía no hay familias.</td></tr>`}</tbody></table>
-      ${ro ? "" : `<form class="addrow" data-f="grupoEq"><input id="ngNombre" placeholder="Nombre de la familia" required maxlength="50"><button class="btn pri">${ic("plus")}Agregar familia</button></form>`}
+      <p class="sub" style="font-size:13px;margin:-4px 0 8px">Cada familia vive dentro de un subtema fijo: <b>Equipos</b>, <b>Operadores</b> o <b>Varios</b>. Cada subtema tiene sus propios datos en cada pendiente.</p>
+      ${TEMAS.map(tm => `<div class="eqt">${chipTema(tm)}<span class="sub" style="font-weight:500;font-size:12px">${esc(tm.ayuda)}</span></div>
+      <table class="ptab"><tbody>${famsDe(tm.k).map(filaG).join("") || `<tr><td colspan="5" class="num">Sin familias todavía.</td></tr>`}</tbody></table>`).join("")}
+      ${ro ? "" : `<form class="addrow" data-f="grupoEq"><input id="ngNombre" placeholder="Nombre de la familia" required maxlength="50"><select id="ngTema" aria-label="Subtema">${TEMAS.map(tm => `<option value="${tm.k}">${tm.l}</option>`).join("")}</select><button class="btn pri">${ic("plus")}Agregar familia</button></form>`}
     </section>
   </div>`;
 }
@@ -1173,40 +1352,74 @@ function vistaEquipo() {
 function pintarPanel() {
   const box = $("#panelBox"); if (!box) return;
   const t = S.abierto && S.tasks.find(x => x.id === S.abierto);
-  if (!t) { box.innerHTML = ""; return; }
-  const a = alerta(t), i = idx(t.status), n = siguiente(t), p = anterior(t);
-  const correo = correoDe(t.ownerUid);
+  if (!t) { box.innerHTML = ""; box.dataset.id = ""; return; }
+  const nuevo = box.dataset.id !== t.id; box.dataset.id = t.id;
+  const i = idx(t.status), n = siguiente(t), p = anterior(t);
+  const fam = grupo(t.spaceId), tm = temaDe(t), r = resps(t), correos = correosDe(t);
+  const yo = S.user.uid;
+  // involucrados: responsables + quienes comentaron
+  const otros = [...new Set(comentarios(t).map(c => c.by))].filter(id => !r.includes(id));
+  const todos = (t.comments || []).slice().sort((a, b) => (b.at || 0) - (a.at || 0));
+  const nCom = comentarios(t).length, nCam = todos.filter(c => c.sys).length;
+  const lista = todos.filter(c => S.filtroConv === "todo" || (S.filtroConv === "com" ? !c.sys : c.sys));
+  const visto = VISTO[t.id] || VISTO._desde;
+  const persona = id => usuario(canon(id)) || usuario(id) || {};
+  const linea = c => {
+    if (c.sys) return `<div class="cm sys"><p><b>${esc(primerNombre(c.by))}</b> ${esc(c.text.includes(":") && !/^(agregó|quitó|dejó)/.test(c.text) ? "cambió " + c.text : c.text)} · <span title="${esc(fmtHora(c.at))}">${esc(haceCuanto(c.at))}</span></p></div>`;
+    if (c.borrado) return `<div class="cm del">${avatar(c.by, 30)}<div class="bur"><div class="hd"><b>${esc(nombre(c.by))}</b><span class="sp"></span><small>${esc(haceCuanto(c.at))}</small></div><p>Comentario eliminado</p></div></div>`;
+    const cargo = persona(c.by).cargo, puede = c.by === yo || esSuper();
+    const fresco = c.by !== yo && c.at > visto;
+    return `<div class="cm ${c.by === yo ? "mio" : ""} ${fresco || Date.now() - c.at < 4000 ? "recien" : ""}">${avatar(c.by, 30)}<div class="bur">
+      <div class="hd"><b>${esc(nombre(c.by))}</b>${cargo ? `<span class="tag">${esc(cargo)}</span>` : ""}${r.includes(c.by) ? `<span class="tag">Responsable</span>` : ""}<span class="sp"></span>
+        <small title="${esc(fmtHora(c.at))}">${esc(haceCuanto(c.at))}</small>${puede && c.id ? `<button data-cmdel="${esc(c.id)}" title="Eliminar comentario">${ic("trash")}</button>` : ""}</div>
+      <p>${esc(c.text)}</p></div></div>`;
+  };
+  const datos = tm ? `<div class="datos" style="--c:${tm.c}"><div class="h">${ic(tm.ico)}Datos de ${esc(tm.l)}</div><div class="g">
+      ${tm.campos.map(c => { const v = (t.extra || {})[c.k] || ""; return `<label>${esc(c.l)}${c.ops
+        ? `<select data-extra="${c.k}"><option value="">Elegir…</option>${c.ops.map(o => `<option ${v === o ? "selected" : ""}>${esc(o)}</option>`).join("")}${v && !c.ops.includes(v) ? `<option selected>${esc(v)}</option>` : ""}</select>`
+        : `<input data-extra="${c.k}" type="${c.tipo || "text"}" value="${esc(v)}" placeholder="${esc(c.ph || "")}" maxlength="120">`}</label>`; }).join("")}</div></div>`
+    : `<div class="datos" style="--c:var(--mute)"><p class="vacio">Elige una familia para completar los datos de <b>Equipos</b>, <b>Operadores</b> o <b>Varios</b>. ${btnGrupo(t)}</p></div>`;
   box.innerHTML = `<div class="shade" data-a="cerrar"></div>
-  <aside class="panel" role="dialog" aria-label="Pendiente" data-id="${esc(t.id)}">
+  <aside class="panel ${nuevo ? "entra" : ""}" role="dialog" aria-label="Pendiente" data-id="${esc(t.id)}">
     <div class="pbar">
       <button class="ib" data-a="cerrar">${ic("x")}Cerrar</button><span class="sp"></span>
-      ${correo ? `<a class="ib" href="${esc(linkGmail(correo, "Pendiente: " + (t.title || ""), cuerpoRecordatorio(t)))}" target="_blank" rel="noopener">${ic("mail")}Gmail</a>` : ""}
+      ${correos.length ? `<a class="ib" href="${esc(linkGmail(correos.join(","), "Pendiente: " + (t.title || ""), cuerpoRecordatorio(t)))}" target="_blank" rel="noopener">${ic("mail")}Gmail</a>` : ""}
       ${t.due ? `<a class="ib" href="${esc(linkCalendar(t))}" target="_blank" rel="noopener">${ic("cal")}Calendar</a>` : ""}
       ${esSuper() ? `<button class="ib danger" data-a="borrarTarea">${ic("trash")}<span>Eliminar</span></button>` : ""}
     </div>
+    <div class="ruta">${tm ? chipTema(tm) : `<span class="tag">Sin subtema</span>`}<span class="sepr">›</span>${btnGrupo(t)}</div>
     <textarea class="ptitle" id="pTitulo" rows="1" placeholder="¿Qué hay que hacer?" maxlength="200">${esc(t.title || "")}</textarea>
     <div class="stepper">${ESTADOS.map((e, j) => `<button class="step ${j < i ? "done" : j === i ? "cur" : ""}" style="--c:${e.c}" data-set="${e.k}"><span class="b">${j < i ? ic("check") : ic(e.ico)}</span>${e.l}</button>`).join("")}</div>
     <div class="next">${n ? `<button class="go" style="--c:${n.c}" data-avanzar="${esc(t.id)}">${ic(n.ico)}${esc(n.accion)}</button>` : `<div class="go" style="--c:var(--real);cursor:default">${ic("check")}Realizada${t.doneAt ? " el " + esc(fmt(t.doneAt)) : ""}</div>`}
       ${p ? `<button class="btn back" data-set="${p.k}">${ic("back")}Volver a ${p.l.toLowerCase()}</button>` : ""}</div>
+    <section class="inv"><div class="h">${ic("users")}RESPONSABLES ${r.length ? `(${r.length})` : ""}<span class="sp"></span></div>
+      <div class="chips">${r.map((id, j) => `<span class="pchip ${j === 0 && r.length > 1 ? "ppal" : ""}" title="${j === 0 ? "Responsable principal" : "Toca el nombre para dejarlo como principal"}">${avatar(id, 26)}<span ${j ? `data-principal="${esc(id)}" style="cursor:pointer"` : ""}>${esc(nombre(id))}${j === 0 && r.length > 1 ? " <small>principal</small>" : ""}</span><button data-quitresp="${esc(id)}" aria-label="Quitar a ${esc(nombre(id))}">${ic("x")}</button></span>`).join("")}
+        <button class="addp" data-menu="resp" data-tid="${esc(t.id)}">${ic("plus")}${r.length ? "Agregar persona" : "Asignar responsables"}</button></div>
+      ${otros.length ? `<div class="otros">También participan en la conversación: ${otros.map(id => `<span class="person">${avatar(id, 20)}${esc(nombre(id))}</span>`).join("")}</div>` : ""}
+    </section>
     <div class="props">
-      <label>${ic("user")}Responsable</label><div style="padding:4px 8px">${btnResp(t, 24)}</div>
       <label>${ic("cal")}Fecha compromiso</label><div style="padding:4px 8px">${btnFecha(t)}</div>
-      <label>${ic("folder")}Familia</label><div style="padding:4px 8px">${btnGrupo(t)}</div>
       <label for="pAviso">${ic("bell")}Avisar días antes</label><input type="number" id="pAviso" min="0" max="60" value="${esc(Number.isFinite(+t.alertDays) ? t.alertDays : CONFIG.diasAvisoPorDefecto)}">
       <label>${ic("flag")}Criticidad</label><div style="padding:4px 8px">${segCrit(t)}</div>
       <label>${ic("edit")}Asignado por</label><span style="padding:8px;display:flex;gap:8px;align-items:center">${avatar(t.createdBy, 22)}${esc(nombre(t.createdBy))}</span>
     </div>
+    <div class="ph">DATOS DEL SUBTEMA</div>
+    ${datos}
+    <div class="ph"><span>OBSERVACIONES Y CAMBIOS</span></div>
+    <section class="conv">
+      <form class="cmf" data-f="comentario">${avatar(yo, 30)}<div style="flex:1"><textarea id="nuevoCom" placeholder="Escribe una observación para los involucrados…" maxlength="2000"></textarea><span class="ayuda">Ctrl + Enter para enviar · queda registrado con tu nombre, fecha y hora</span></div><button class="btn pri">${ic("send")}Enviar</button></form>
+      <div class="tabsc">${[["todo", `Todo (${todos.filter(c => !c.borrado || !c.sys).length})`], ["com", `💬 Observaciones (${nCom})`], ["cambios", `Historial de cambios (${nCam})`]].map(([k, l]) => `<button class="${S.filtroConv === k ? "on" : ""}" data-conv="${k}">${l}</button>`).join("")}</div>
+      ${lista.map(linea).join("") || `<p class="sub" style="font-size:14px;margin:4px 0">${S.filtroConv === "cambios" ? "Sin cambios registrados." : "Nadie ha comentado todavía. Escribe la primera observación."}</p>`}
+    </section>
     <div class="ph">NOTAS</div>
     <textarea class="desc" id="pDesc" placeholder="Detalles, acuerdos, links…">${esc(t.desc || "")}</textarea>
     <div class="ph"><span>SUBTAREAS ${(t.checklist || []).length ? `${(t.checklist || []).filter(x => x.done).length}/${(t.checklist || []).length}` : ""}</span></div>
     <div class="clw">${(t.checklist || []).map(c => `<div class="cl ${c.done ? "ok" : ""}"><input type="checkbox" data-clchk="${esc(c.id)}" ${c.done ? "checked" : ""} aria-label="Hecha"><input type="text" id="cl-${esc(c.id)}" data-cltxt="${esc(c.id)}" value="${esc(c.text)}" maxlength="200"><button class="ib x" data-cldel="${esc(c.id)}" aria-label="Quitar">${ic("x")}</button></div>`).join("")}
       <form data-f="sub" class="cl"><span style="width:18px;text-align:center;color:var(--mute)">+</span><input type="text" id="nuevaSub" placeholder="Agregar subtarea y Enter" maxlength="200"></form></div>
-    <div class="ph">COMENTARIOS E HISTORIAL</div>
-    ${(t.comments || []).map(c => `<div class="cm ${c.sys ? "sys" : ""}">${avatar(c.by, 28)}<div><b>${esc(nombre(c.by))}</b> <small>${esc(fmtHora(c.at))}</small><p>${c.sys ? "Cambió " : ""}${esc(c.text)}</p></div></div>`).join("") || `<p class="sub" style="font-size:14px">Sin comentarios todavía.</p>`}
-    <form class="cmf" data-f="comentario"><textarea id="nuevoCom" placeholder="Escribe un avance…" maxlength="2000"></textarea><button class="btn pri">Enviar</button></form>
     <p class="pfoot">Creado por ${esc(nombre(t.createdBy))}${t.createdAt ? " el " + esc(fmtHora(t.createdAt)) : ""}${t.updatedAt ? ` · última edición ${esc(fmtHora(t.updatedAt))}${t.updatedBy ? " por " + esc(nombre(t.updatedBy)) : ""}` : ""}</p>
   </aside>`;
   autoAlto($("#pTitulo")); autoAlto($("#pDesc"));
+  marcarVisto(t.id);
 }
 function autoAlto(el) { if (!el) return; el.style.height = "auto"; el.style.height = el.scrollHeight + "px"; }
 
@@ -1224,10 +1437,10 @@ function abrirMenu(btn, tipo, t) {
   if (tipo === "estado") {
     d.innerHTML = ESTADOS.map(e => `<button style="--c:${e.c}" class="${t.status === e.k ? "on" : ""}" data-set="${e.k}"><i></i>${e.l}</button>`).join("");
   } else if (tipo === "resp") {
-    d.innerHTML = `<input class="pq" id="popq" placeholder="Buscar persona…" autocomplete="off"><div class="lst" id="poplst"></div>${esSuper() ? `<div class="sep"></div><button class="add" data-pnew="1">${ic("plus")}Agregar persona nueva</button>` : ""}`;
+    d.innerHTML = `<b style="display:block;padding:6px 8px 4px;font-size:13px">Responsables <small style="font-weight:500">(puedes marcar varios)</small></b><input class="pq" id="popq" placeholder="Buscar persona…" autocomplete="off"><div class="lst" id="poplst"></div><div class="sep"></div>${esSuper() ? `<button class="add" data-pnew="1">${ic("plus")}Agregar persona nueva</button>` : ""}<button data-a="cerrarPop" style="justify-content:center;color:var(--brand)">Listo</button>`;
   } else if (tipo === "grupo") {
-    d.innerHTML = `<div class="lst">${S.spaces.map(g => `<button class="${t.spaceId === g.id ? "on" : ""}" data-pgrupo="${esc(g.id)}"><span class="dot" style="background:${esc(g.color)}"></span>${esc(g.name)}</button>`).join("")}
-      <button class="${t.spaceId ? "" : "on"}" data-pgrupo="">${ic("x")}Sin familia</button></div>${esSuper() ? `<div class="sep"></div><button class="add" data-gnew="1">${ic("plus")}Crear familia nueva</button>` : ""}`;
+    d.innerHTML = `<div class="lst">${TEMAS.map(tm => famsDe(tm.k).length ? `<div class="tmh" style="color:${tm.c}">${tm.l.toUpperCase()}</div>${famsDe(tm.k).map(g => `<button class="${t.spaceId === g.id ? "on" : ""}" data-pgrupo="${esc(g.id)}"><span class="dot" style="background:${esc(g.color)}"></span>${esc(g.name)}</button>`).join("")}` : "").join("")}
+      <div class="sep"></div><button class="${t.spaceId ? "" : "on"}" data-pgrupo="">${ic("x")}Sin familia</button></div>${esSuper() ? `<div class="sep"></div><button class="add" data-gnew="1">${ic("plus")}Crear familia nueva</button>` : ""}`;
   } else if (tipo === "crit") {
     d.innerHTML = CRIT.slice().reverse().map(c => `<button class="${crit(t).k === c.k ? "on" : ""}" style="--c:${c.c}" data-pcrit="${c.k}"><i></i>${c.l}</button>`).join("");
   } else if (tipo === "fecha") {
@@ -1244,8 +1457,8 @@ function pintarListaResp(t, q) {
   const l = $("#poplst"); if (!l) return;
   const ql = q.trim().toLowerCase();
   const gente = personas().filter(p => !ql || `${p.name} ${p.email} ${p.cargo || ""}`.toLowerCase().includes(ql));
-  l.innerHTML = gente.map(p => `<button class="${canon(t.ownerUid) === p.id ? "on" : ""}" data-presp="${esc(p.id)}">${avatar(p.id, 24)}<span>${esc(p.name || p.email)}${p.id === S.user.uid ? " (yo)" : ""}</span><small>${esc(p.cargo || "")}</small></button>`).join("")
-    + (ql ? "" : `<button data-presp="" class="${t.ownerUid ? "" : "on"}">${ic("x")}Sin asignar</button>`)
+  l.innerHTML = gente.map(p => { const on = tieneA(t, p.id); return `<button class="${on ? "on" : ""}" style="--c:var(--brand)" data-presp="${esc(p.id)}" aria-pressed="${on}"><span class="chk">${on ? ic("check") : ""}</span>${avatar(p.id, 24)}<span>${esc(p.name || p.email)}${p.id === S.user.uid ? " (yo)" : ""}</span><small>${esc(p.cargo || "")}</small></button>`; }).join("")
+    + (ql || !resps(t).length ? "" : `<button data-presp="">${ic("x")}Quitar a todos</button>`)
     + (ql && !gente.length ? `<p style="padding:8px;margin:0;color:var(--mute);font-size:13px">${esSuper() ? "Nadie con ese nombre. Agrégalo abajo." : "Nadie con ese nombre. Pídele a un Super que lo agregue."}</p>` : "");
 }
 function abrirFormNuevo(tipo, t, anchor, nombreInicial) {
@@ -1253,7 +1466,7 @@ function abrirFormNuevo(tipo, t, anchor, nombreInicial) {
   const d = document.createElement("div"); d.className = "pop"; d.id = "pop"; d.dataset.tid = t ? t.id : "";
   d.innerHTML = tipo === "persona"
     ? `<form data-f="popPersona"><b>Nueva persona</b><input id="ppNombre" placeholder="Nombre y apellido" value="${esc(nombreInicial || "")}" maxlength="60" required><input id="ppCorreo" type="email" placeholder="Correo (opcional, para avisos)" maxlength="100"><input id="ppCargo" placeholder="Cargo (opcional)" maxlength="50"><div class="fila"><button type="button" class="btn sm" data-a="cerrarPop">Cancelar</button><button class="btn sm pri">Agregar${t ? " y asignar" : ""}</button></div></form>`
-    : `<form data-f="popGrupo"><b>Nueva familia</b><input id="pgNombre" placeholder="Ej: Mantención, Obra CC-146…" maxlength="50" required><div class="fila"><button type="button" class="btn sm" data-a="cerrarPop">Cancelar</button><button class="btn sm pri">Crear${t ? " y mover" : ""}</button></div></form>`;
+    : `<form data-f="popGrupo"><b>Nueva familia</b><input id="pgNombre" placeholder="Ej: Camionetas, Grúas, Acreditaciones…" maxlength="50" required><select id="pgTema" aria-label="Subtema">${TEMAS.map(tm => `<option value="${tm.k}" ${((t && temaDe(t)) || temaScope() || TM.varios).k === tm.k ? "selected" : ""}>${tm.l}</option>`).join("")}</select><div class="fila"><button type="button" class="btn sm" data-a="cerrarPop">Cancelar</button><button class="btn sm pri">Crear${t ? " y mover" : ""}</button></div></form>`;
   document.body.append(d); posicionar(d, anchor);
   d.querySelector("input").focus();
 }
@@ -1291,11 +1504,16 @@ function mostrarCredenciales(p, clave) {
    Gmail y Google Calendar
    ========================================================================= */
 const linkGmail = (to, asunto, cuerpo) => `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
-function cuerpoRecordatorio(t, nuevo) {
-  return `Hola ${primerNombre(t.ownerUid)},\n\n${nuevo ? "Te asigné" : "Te recuerdo"} el pendiente "${t.title || "Sin título"}" (${EST[t.status].l})${t.due ? `, con fecha de compromiso ${fmt(t.due)}` : ""}.${nuevo ? "" : " " + textoPlazo(t) + "."}\n${t.desc ? "\nDetalle: " + t.desc + "\n" : ""}\nPuedes verlo en: ${urlApp()}\n\nSaludos,\n${S.user.name}`;
+function cuerpoRecordatorio(t, nuevo, para) {
+  const r = para ? [para] : resps(t);
+  const saludo = r.length === 1 ? primerNombre(r[0]) : r.length ? r.map(primerNombre).join(", ") : "equipo";
+  return `Hola ${saludo},\n\n${nuevo ? "Te asigné" : "Te recuerdo"} el pendiente "${t.title || "Sin título"}" (${EST[t.status].l})${t.due ? `, con fecha de compromiso ${fmt(t.due)}` : ""}.${nuevo ? "" : " " + textoPlazo(t) + "."}\n${t.desc ? "\nDetalle: " + t.desc + "\n" : ""}\nPuedes verlo en: ${urlApp()}\n\nSaludos,\n${S.user.name}`;
 }
 function cuerpoResumen(lista) {
-  return `Hola equipo,\n\nEstos pendientes necesitan atención (${fmt(hoy())}):\n\n${lista.map(t => `- ${t.title || "Sin título"} · ${nombre(t.ownerUid)} · ${textoPlazo(t)}`).join("\n")}\n\nPor favor actualícenlos en: ${urlApp()}\n\nSaludos,\n${S.user.name}`;
+  return `Hola equipo,\n\nEstos pendientes necesitan atención (${fmt(hoy())}):\n\n${lista.map(t => `- ${t.title || "Sin título"} · ${nombresResp(t)} · ${textoPlazo(t)}`).join("\n")}\n\nPor favor actualícenlos en: ${urlApp()}\n\nSaludos,\n${S.user.name}`;
+}
+function cuerpoComentario(t, texto) {
+  return `Hola ${resps(t).map(primerNombre).join(", ") || "equipo"},\n\nDejé una observación en el pendiente "${t.title || "Sin título"}":\n\n"${texto}"\n\nPuedes verla y responder en: ${urlApp()}\n\nSaludos,\n${S.user.name}`;
 }
 function linkCalendar(t) {
   const d = fecha(t.due), d2 = new Date(d); d2.setDate(d.getDate() + 1);
@@ -1309,18 +1527,19 @@ function linkCalendar(t) {
 async function crearTarea(extra = {}) {
   const id = api.nuevoId("tasks");
   const t = {
-    title: "", desc: "", spaceId: grupo(S.scope) ? S.scope : "", status: "pendiente", priority: "media",
-    ownerUid: S.scope === "mios" ? S.user.uid : "", due: "", alertDays: CONFIG.diasAvisoPorDefecto,
+    title: "", desc: "", spaceId: grupo(S.scope) ? S.scope : temaScope() ? ((famsDe(temaScope().k)[0] || {}).id || "") : "", status: "pendiente", priority: "media",
+    ownerUid: S.user.uid, assignees: [S.user.uid], extra: {}, due: "", alertDays: CONFIG.diasAvisoPorDefecto,
     checklist: [], comments: [], createdBy: S.user.uid, createdAt: Date.now(), updatedAt: Date.now(), updatedBy: S.user.uid, doneAt: "", ...extra
   };
   S.tasks.push({ ...t, id }); S.abierto = id; render();
+  if (temaScope() && !t.spaceId) toast(`Crea una familia en ${temaScope().l} para clasificarlo`, "var(--prog)");
   setTimeout(() => { const el = $("#pTitulo"); if (el) el.focus(); }, 30);
   try { await api.guardar("tasks", id, t); } catch (e) { toast(mensajeError(e), "var(--late)"); }
 }
 function exportar() {
-  const cols = ["Tarea", "Familia", "Responsable", "Correo", "Estado", "Criticidad", "Fecha compromiso", "Situación", "Realizada el", "Asignado por", "Subtareas", "Notas", "Creado"];
+  const cols = ["Tarea", "Subtema", "Familia", "Responsables", "Correos", "Estado", "Criticidad", "Fecha compromiso", "Situación", "Realizada el", "Asignado por", "Subtareas", "Notas", "Creado"];
   const q = v => `"${String(v ?? "").replace(/"/g, '""').replace(/\r?\n/g, " ")}"`;
-  const filas = ordenar([...S.tasks]).map(t => [t.title, (grupo(t.spaceId) || {}).name || "", nombre(t.ownerUid), correoDe(t.ownerUid), EST[t.status].l, PRIOR[t.priority] || "Media", t.due || "", { late: "Atrasado", soon: "Por vencer", fine: "Al día", none: "Sin fecha", ok: "Realizada" }[alerta(t)], t.doneAt || "", nombre(t.createdBy), (t.checklist || []).map(c => (c.done ? "[x] " : "[ ] ") + c.text).join(" | "), t.desc || "", t.createdAt ? new Date(t.createdAt).toLocaleDateString(CONFIG.idioma) : ""]);
+  const filas = ordenar([...S.tasks]).map(t => [t.title, (temaDe(t) || {}).l || "", (grupo(t.spaceId) || {}).name || "", nombresResp(t), correosDe(t).join(", "), EST[t.status].l, PRIOR[t.priority] || "Media", t.due || "", { late: "Atrasado", soon: "Por vencer", fine: "Al día", none: "Sin fecha", ok: "Realizada" }[alerta(t)], t.doneAt || "", nombre(t.createdBy), (t.checklist || []).map(c => (c.done ? "[x] " : "[ ] ") + c.text).join(" | "), t.desc || "", t.createdAt ? new Date(t.createdAt).toLocaleDateString(CONFIG.idioma) : ""]);
   const csv = "﻿" + [cols, ...filas].map(r => r.map(q).join(";")).join("\r\n");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
@@ -1339,13 +1558,22 @@ function confirmar(el, texto) { if (el.dataset.ok === "1") return true; el.datas
 document.addEventListener("click", async e => {
   const pop = $("#pop");
   if (pop && !e.target.closest("#pop") && !e.target.closest("[data-menu]")) cerrarPop();
-  const el = e.target.closest("[data-a],[data-scope],[data-view],[data-open],[data-quitar],[data-cldel],[data-day],[data-avanzar],[data-menu],[data-set],[data-ir],[data-persona],[data-presp],[data-pgrupo],[data-pfecha],[data-pnew],[data-gnew],[data-borrarp],[data-setcrit],[data-pcrit],[data-togsuper],[data-acc],[data-togsup],[data-quitacc]");
+  const el = e.target.closest("[data-a],[data-scope],[data-view],[data-open],[data-quitar],[data-cldel],[data-day],[data-avanzar],[data-menu],[data-set],[data-ir],[data-persona],[data-presp],[data-pgrupo],[data-pfecha],[data-pnew],[data-gnew],[data-borrarp],[data-setcrit],[data-pcrit],[data-togsuper],[data-acc],[data-togsup],[data-quitacc],[data-conv],[data-cmdel],[data-quitresp],[data-principal]");
   if (!el) return;
   const d = el.dataset;
   const tPop = pop && el.closest("#pop") ? S.tasks.find(x => x.id === pop.dataset.tid) : null;
   if (d.menu) { e.stopPropagation(); const t = S.tasks.find(x => x.id === d.tid); if (t) abrirMenu(el, d.menu, t); return; }
   if (d.set !== undefined) { e.stopPropagation(); const t = tPop || (d.tid && S.tasks.find(x => x.id === d.tid)) || S.tasks.find(x => x.id === S.abierto); if (t) cambiarEstado(t, d.set); return; }
-  if (d.presp !== undefined) { if (tPop) asignar(tPop, d.presp); return; }
+  if (d.presp !== undefined) { e.stopPropagation(); if (tPop) asignar(tPop, d.presp); return; }
+  if (d.conv) { S.filtroConv = d.conv; pintarPanel(); return; }
+  if (d.quitresp) { const t = S.tasks.find(x => x.id === S.abierto); if (t) asignar(t, d.quitresp, true); return; }
+  if (d.principal) { const t = S.tasks.find(x => x.id === S.abierto); if (t) hacerPrincipal(t, d.principal); return; }
+  if (d.cmdel) {
+    const t = S.tasks.find(x => x.id === S.abierto); if (!t) return;
+    if (!confirmar(el, "¿Borrar?")) { el.title = "Toca de nuevo para borrar"; return; }
+    parchar(t.id, { comments: (t.comments || []).map(c => c.id === d.cmdel ? { ...c, borrado: true, text: "" } : c) }, true);
+    pintarPanel(); toast("Comentario eliminado"); return;
+  }
   if (d.acc) { e.stopPropagation(); const p = S.people.find(x => x.id === d.acc); if (p) abrirFormAcceso(el, p); return; }
   if (d.togsup) { const p = S.people.find(x => x.id === d.togsup); if (!p) return; try { const r = await api.usuario(p.id, { super: !p.super }); Object.assign(p, r); render(); toast(r.super ? `${p.name} ahora es Super` : `${p.name} ya no es Super`); } catch (err) { toast(mensajeError(err), "var(--late)"); } return; }
   if (d.quitacc) { if (!confirmar(el, "¿Seguro? Toca de nuevo")) return; const p = S.people.find(x => x.id === d.quitacc); if (!p) return; try { const r = await api.usuario(p.id, { activo: false }); Object.assign(p, r); render(); toast(`${p.name} ya no puede entrar`); } catch (err) { toast(mensajeError(err), "var(--late)"); } return; }
@@ -1362,7 +1590,7 @@ document.addEventListener("click", async e => {
   if (d.scope) { S.scope = d.scope; S.menu = false; S.fResp = ""; guardarUI(); render(); $(".main").scrollTop = 0; return; }
   if (d.view) { S.view = d.view; guardarUI(); render(); return; }
   if (d.borrarp) { if (confirmar(el, "¿Seguro?")) borrarPersona(d.borrarp); else el.innerHTML = "<span>¿Seguro? Toca de nuevo</span>"; return; }
-  if (d.open && !e.target.closest("a")) { S.abierto = d.open; render(); return; }
+  if (d.open && !e.target.closest("a")) { S.abierto = d.open; S.filtroConv = "todo"; render(); return; }
   if (d.quitar) { await api.guardarAcceso({ emails: S.members.filter(x => x !== d.quitar), supers: S.supers.filter(x => x !== d.quitar) }).catch(err => toast(mensajeError(err))); return; }
   if (d.cldel) { const t = S.tasks.find(x => x.id === S.abierto); parchar(t.id, { checklist: (t.checklist || []).filter(c => c.id !== d.cldel) }, true); pintarPanel(); return; }
   if (d.day && !e.target.closest(".ev")) { crearTarea({ due: d.day, status: diasA(d.day) > 0 ? "programada" : "pendiente" }); return; }
@@ -1373,9 +1601,9 @@ document.addEventListener("click", async e => {
     case "logout": S.denied = false; await api.logout(); break;
     case "menu": S.menu = !S.menu; $("#side").classList.toggle("open", S.menu); break;
     case "nueva": crearTarea(d.status ? { status: d.status } : {}); break;
-    case "cerrar": S.abierto = null; cerrarPop(); render(); break;
+    case "cerrar": S.abierto = null; S.filtroConv = "todo"; cerrarPop(); render(); break;
     case "cerrarPop": cerrarPop(); break;
-    case "nuevoGrupo": S.nuevoGrupo = true; pintarSide(); break;
+    case "nuevoGrupo": S.nuevoGrupo = d.tema || "varios"; pintarSide(); break;
     case "exportar": exportar(); break;
     case "modo": ponerModo(modoActual() === "oscuro" ? "claro" : "oscuro"); pintarSide(); break;
     case "notif": Notification.requestPermission().then(() => { pintarSide(); avisoNavegador(); }); break;
@@ -1398,6 +1626,7 @@ document.addEventListener("click", async e => {
 document.addEventListener("keydown", e => {
   if (e.key === "Escape") { if ($("#pop")) { cerrarPop(); return; } if (S.abierto) { S.abierto = null; render(); } }
   if (e.key === "Enter" && e.target.matches && e.target.matches("[data-open]")) { S.abierto = e.target.dataset.open; render(); }
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && e.target.id === "nuevoCom") { e.preventDefault(); e.target.form.requestSubmit(); return; }
   if (e.key === "Enter" && e.target.id === "popq") { e.preventDefault(); const b = $("#poplst button"); if (b) b.click(); else { const n = $("#pop [data-pnew]"); if (n) n.click(); } }
 });
 document.addEventListener("input", e => {
@@ -1414,6 +1643,10 @@ document.addEventListener("change", e => {
   if (el.id === "fEstado") { S.fEstado = el.value; pintarMain(); return; }
   if (el.id === "fResp") { S.fResp = el.value; pintarMain(); return; }
   if (el.id === "agrupar") { S.agrupar = el.value; guardarUI(); pintarMain(); return; }
+  if (el.dataset.gtema) {
+    const g = grupo(el.dataset.gtema); if (!g || !esSuper() || !TM[el.value]) return;
+    g.grupo = el.value; api.guardar("spaces", g.id, { grupo: el.value }).catch(err => toast(mensajeError(err))); render(); toast(`${g.name} ahora está en ${TM[el.value].l}`); return;
+  }
   if (el.id === "grpNombre" || el.dataset.gedit) {
     const g = grupo(el.dataset.gedit || S.scope); if (!g || !esSuper()) return; const v = el.value.trim() || "Sin nombre";
     g.name = v; api.guardar("spaces", g.id, { name: v }).catch(err => toast(mensajeError(err))); pintarSide(); toast("Familia actualizada"); return;
@@ -1426,6 +1659,7 @@ document.addEventListener("change", e => {
   }
   if (!t) return;
   if (el.id === "pPrior") { parchar(t.id, { priority: el.value }, true); pintarMain(); return; }
+  if (el.dataset.extra) { cambiarExtra(t, el.dataset.extra, el.value.trim()); return; }
   if (el.id === "pAviso") { parchar(t.id, { alertDays: Math.max(0, Math.min(60, parseInt(el.value, 10) || 0)) }, true); pintarMain(); return; }
   if (el.dataset.clchk) { parchar(t.id, { checklist: (t.checklist || []).map(c => c.id === el.dataset.clchk ? { ...c, done: el.checked } : c) }, true); pintarPanel(); }
 });
@@ -1434,10 +1668,10 @@ document.addEventListener("submit", async e => {
   const f = e.target.dataset.f, t = S.abierto && S.tasks.find(x => x.id === S.abierto);
   const pop = $("#pop"), tPop = pop ? S.tasks.find(x => x.id === pop.dataset.tid) : null;
   if (f === "grupo") {
-    const v = $("#nuevoGrp").value.trim(); S.nuevoGrupo = false;
-    if (v) { S.scope = crearGrupo(v); S.view = "inicio"; render(); } else pintarSide();
+    const v = $("#nuevoGrp").value.trim(), tema = e.target.dataset.tema; S.nuevoGrupo = false;
+    if (v) { S.scope = crearGrupo(v, tema); S.view = "inicio"; render(); } else pintarSide();
   }
-  if (f === "grupoEq") { const v = $("#ngNombre").value.trim(); if (v) { crearGrupo(v); render(); toast("Familia creada: " + v); } }
+  if (f === "grupoEq") { const v = $("#ngNombre").value.trim(), tema = $("#ngTema").value; if (v) { crearGrupo(v, tema); render(); toast(`Familia creada en ${TM[tema].l}: ${v}`); } }
   if (f === "persona") {
     const n = $("#npNombre").value.trim(), c = $("#npCorreo").value.trim();
     if (!n) return; if (c && !correoOk(c)) { toast("Correo no válido", "var(--late)"); return; }
@@ -1447,11 +1681,11 @@ document.addEventListener("submit", async e => {
     const n = $("#ppNombre").value.trim(), c = $("#ppCorreo").value.trim();
     if (!n) return; if (c && !correoOk(c)) { toast("Correo no válido", "var(--late)"); return; }
     const id = await crearPersona(n, c, $("#ppCargo").value);
-    if (tPop) asignar(tPop, id); else { cerrarPop(); render(); }
+    if (tPop) asignar(tPop, id, true); else { cerrarPop(); render(); }
   }
   if (f === "popGrupo") {
     const v = $("#pgNombre").value.trim(); if (!v) return;
-    const id = crearGrupo(v); if (tPop) moverGrupo(tPop, id); else { cerrarPop(); render(); }
+    const id = crearGrupo(v, $("#pgTema").value); if (tPop) moverGrupo(tPop, id); else { cerrarPop(); render(); }
   }
   if (f === "popfecha" && tPop) cambiarFecha(tPop, $("#popdate").value);
   if (f === "login") {
@@ -1489,8 +1723,11 @@ document.addEventListener("submit", async e => {
   }
   if (f === "comentario" && t) {
     const v = $("#nuevoCom").value.trim(); if (!v) return;
-    parchar(t.id, { comments: [...(t.comments || []), { by: S.user.uid, at: Date.now(), text: v }] }, true);
-    pintarPanel();
+    parchar(t.id, { comments: [...(t.comments || []), { id: "c" + uidCorto(), by: S.user.uid, at: Date.now(), text: v }] }, true);
+    if (S.filtroConv === "cambios") S.filtroConv = "todo";
+    pintarPanel(); pintarMain();
+    const otros = [...new Set(resps(t).filter(id => canon(id) !== S.user.uid).map(correoDe).filter(Boolean))];
+    toast("Observación guardada", "var(--real)", otros.length ? { texto: "Avisar por Gmail →", href: linkGmail(otros.join(","), "Observación en: " + (t.title || ""), cuerpoComentario(t, v)) } : null);
   }
 });
 document.addEventListener("focusout", e => {
