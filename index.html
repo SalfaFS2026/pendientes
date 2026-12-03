@@ -4,27 +4,1544 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pendientes del equipo</title>
-<meta name="description" content="Pendientes, responsables y fechas de compromiso del equipo.">
-<meta name="theme-color" content="#0d2b55">
-<!-- Lleva directo a la app (Google Apps Script). Si algún día cambia el link, cámbialo solo aquí abajo. -->
-<meta http-equiv="refresh" content="1; url=https://script.google.com/macros/s/AKfycbyM7OUfqKTXd7h_C-Kb1JTLKPS4MNZ9QkZcAdYji0QSLaqlx9TSSt9h20ciYVsMA3FbeQ/exec">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231a5fd6'/%3E%3Cpath d='M18 33l9 9 19-19' fill='none' stroke='white' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!--
+  ==========================================================================
+  PENDIENTES DEL EQUIPO  ·  tu propio "Notion" de pendientes
+  --------------------------------------------------------------------------
+  Flujo de cada pendiente:  Programada → Pendiente → Realizada → Cerrada
+  - Esta página se publica en GitHub Pages (archivo index.html).
+  - Los datos se guardan en una planilla privada de Google Sheets, a través
+    del servidor en Google Apps Script (ver Codigo.gs).
+  - Cada persona entra con el usuario y la clave que le da el usuario Super.
+  - Si "apiUrl" dice PEGA_AQUI, la app abre en MODO DEMO.
+  ==========================================================================
+-->
 <style>
-  :root{color-scheme:light dark}
-  body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px/1.5 system-ui,sans-serif;background:light-dark(#f2f6fc,#0b0e14);color:light-dark(#0f1c30,#e8eef8)}
-  .card{text-align:center;padding:36px 28px;max-width:380px}
-  .logo{width:64px;height:64px;border-radius:18px;background:#1a5fd6;display:grid;place-items:center;margin:0 auto 18px}
-  h1{font-size:28px;margin:0 0 8px}
-  p{margin:0 0 22px;color:light-dark(#5a6b84,#94a3bb)}
-  a{display:inline-block;background:#1a5fd6;color:#fff;text-decoration:none;font-weight:700;padding:14px 26px;border-radius:12px}
+:root{
+  color-scheme:light dark;                     /* sigue al sistema; el botón del menú lo fija */
+  --bg:light-dark(#ffffff,#0b0e14);
+  --card:light-dark(#ffffff,#141924);
+  --soft:light-dark(#f2f6fc,#1b2231);
+  --ink:light-dark(#0f1c30,#e8eef8);
+  --mute:light-dark(#5a6b84,#94a3bb);
+  --line:light-dark(#e1e8f2,#263044);
+  --side:light-dark(#0d2b55,#0f141e);          /* azul profundo / negro */
+  --side-ink:light-dark(#eaf2ff,#dbe6f7);
+  --brand:light-dark(#1a5fd6,#4d8dff);         /* azul de acento */
+  --cream:#ffffff;
+  --on-c:light-dark(#ffffff,#0b0e14);          /* texto sobre botones de color */
+  /* colores de estado */
+  --prog:light-dark(#6f5fd0,#9b8cff);   /* programada */
+  --pend:light-dark(#0e7fc0,#4fb3f0);   /* pendiente (celeste) */
+  --real:light-dark(#14907e,#33c4ad);   /* realizada */
+  --cerr:var(--brand);
+  --late:light-dark(#d23a50,#ff6b80);   /* atrasado */
+  --soon:light-dark(#d86a1e,#ff9a4d);   /* por vencer */
+  /* criticidad */
+  --c-baja:light-dark(#2e9e4f,#4cd07a);  /* verde */
+  --c-media:light-dark(#c99a06,#f4c430); /* amarillo */
+  --c-alta:light-dark(#d23a50,#ff6b80);  /* rojo */
+  --r:14px;
+  --sh:0 1px 2px rgba(15,40,80,.07),0 4px 14px rgba(15,40,80,.07);
+}
+:root[data-modo=claro]{color-scheme:light}
+:root[data-modo=oscuro]{color-scheme:dark;--sh:0 1px 2px rgba(0,0,0,.5),0 4px 14px rgba(0,0,0,.35)}
+@media (prefers-color-scheme:dark){:root:not([data-modo=claro]){--sh:0 1px 2px rgba(0,0,0,.5),0 4px 14px rgba(0,0,0,.35)}}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Figtree,system-ui,sans-serif}
+#root{height:100%;display:flex;flex-direction:column}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--prog) 60%,transparent);outline-offset:2px}
+[hidden]{display:none!important}
+svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- ingreso ---------- */
+.login{flex:1;display:grid;place-items:center;padding:24px;background:radial-gradient(1200px 600px at 20% 0%,color-mix(in srgb,var(--prog) 22%,transparent),transparent),radial-gradient(900px 500px at 100% 100%,color-mix(in srgb,var(--real) 18%,transparent),transparent),var(--bg)}
+.login .card{background:var(--card);border-radius:22px;padding:40px 34px;max-width:430px;width:100%;text-align:center;box-shadow:var(--sh)}
+.logo{width:58px;height:58px;border-radius:16px;background:var(--brand);color:var(--cream);display:grid;place-items:center;margin:0 auto 16px}
+.logo svg.i{width:30px;height:30px;stroke-width:2.5}
+.login h1{font-size:30px;line-height:1.1;margin:0 0 8px}
+.login p{color:var(--mute);margin:0 0 24px}
+.flowmini{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:-8px 0 24px;font-size:12px;font-weight:700}
+.flowmini span{padding:3px 10px;border-radius:20px;color:var(--on-c)}
+.gbtn{display:inline-flex;gap:10px;align-items:center;justify-content:center;width:100%;min-height:50px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-weight:700;font-size:16px}
+.gbtn:hover{background:var(--soft)}
+
+/* ---------- estructura ---------- */
+.demo{background:#f4c430;color:#2b1d00;font-size:13px;padding:6px 12px;text-align:center;font-weight:600}
+.app{display:grid;grid-template-columns:256px minmax(0,1fr);flex:1;min-height:0}
+.side{background:var(--side);color:var(--side-ink);display:flex;flex-direction:column;overflow-y:auto;padding:16px 12px}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 8px 18px;font-weight:800;font-size:16px;line-height:1.2}
+.brand .logo{width:34px;height:34px;border-radius:10px;margin:0;background:var(--cream);color:var(--brand)}
+.brand .logo svg.i{width:20px;height:20px}
+.nav button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:0;background:none;border-radius:10px;text-align:left;color:var(--side-ink);min-height:40px;opacity:.86}
+.nav button:hover{background:rgba(255,255,255,.08);opacity:1}
+.nav button.on{background:rgba(255,255,255,.14);opacity:1;font-weight:700}
+.nav .n{margin-left:auto;font-size:12px;opacity:.75}
+.nav .n.hot{opacity:1;color:#fff;background:var(--late);border-radius:10px;padding:0 7px;font-weight:700}
+.sec{font-size:11px;letter-spacing:.02em;opacity:.6;font-weight:700;padding:18px 10px 6px;display:flex;justify-content:space-between;align-items:center}
+.sec button{border:0;background:rgba(255,255,255,.1);color:var(--side-ink);width:24px;height:24px;border-radius:7px;display:grid;place-items:center;padding:0;opacity:1}
+.sec button:hover{background:rgba(255,255,255,.2)}
+.dot{width:11px;height:11px;border-radius:4px;flex:none}
+.side .foot{margin-top:auto;padding-top:14px;border-top:1px solid rgba(255,255,255,.12)}
+.me{display:flex;align-items:center;gap:10px;padding:10px 6px 0;font-size:14px}
+.me span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav .me button{width:auto;min-height:0;opacity:1;border:0;background:rgba(255,255,255,.1);color:var(--side-ink);border-radius:8px;padding:5px 10px;font-size:13px}
+.av{width:26px;height:26px;border-radius:50%;flex:none;object-fit:cover;display:inline-grid;place-items:center;font-size:11px;font-weight:800;color:#fff;font-style:normal;vertical-align:middle}
+.newspace input{width:100%;padding:8px 10px;border:2px solid var(--cream);border-radius:10px;background:transparent;color:var(--side-ink)}
+.newspace input::placeholder{color:rgba(246,236,220,.6)}
+
+.main{overflow-y:auto;display:flex;flex-direction:column}
+.top{padding:24px clamp(16px,4vw,48px) 0;max-width:1320px;width:100%;margin:0 auto}
+.crumb{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13px;min-height:22px}
+.sync{margin-left:auto;display:flex;align-items:center;gap:6px}
+.ttl{display:flex;align-items:center;gap:12px;margin:6px 0 2px;flex-wrap:wrap}
+.ttl input,.ttl h1{font-size:clamp(26px,3.4vw,36px);font-weight:800;line-height:1.15;margin:0;border:0;background:none;padding:0;flex:1}
+.ttl input:focus{outline:none}
+.ttl .dot{width:20px;height:20px;border-radius:6px;border:0;cursor:pointer}
+.sub{color:var(--mute);margin:0 0 14px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 2px;scrollbar-width:none}
+.tabs button{flex:none;display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--card);padding:8px 14px;border-radius:999px;color:var(--mute);font-weight:600;min-height:40px}
+.tabs button:hover{color:var(--ink)}
+.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs .badge{background:var(--late);color:#fff;border-radius:9px;font-size:11px;padding:0 6px;font-weight:700}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 0 6px}
+.tools input,.tools select{min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:14px}
+.tools input[type=search]{flex:1 1 200px;max-width:320px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap}
+.btn:hover{background:var(--soft)}
+.btn.pri{background:var(--brand);color:var(--cream);border-color:var(--brand)}
+.btn.pri:hover{filter:brightness(1.15)}
+.btn.sm{min-height:32px;padding:0 10px;font-size:13px;border-radius:8px}
+.tools .btn.pri{margin-left:auto}
+.view{padding:6px clamp(16px,4vw,48px) 70px;flex:1;max-width:1320px;width:100%;margin:0 auto}
+.empty{color:var(--mute);padding:28px 0;text-align:center}
+.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}
+
+/* ---------- píldora de estado (botón con menú) ---------- */
+.st{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 8px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;border:0;color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent)}
+.st::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+button.st:hover{background:color-mix(in srgb,var(--c) 25%,transparent)}
+button.st::after{content:"▾";font-size:10px;opacity:.7}
+.pop{position:fixed;z-index:50;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(10,30,60,.18);padding:6px;min-width:190px}
+.pop button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:9px 10px;border-radius:8px;text-align:left;font-weight:600}
+.pop button:hover{background:var(--soft)}
+.pop button i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.pop button.on{background:color-mix(in srgb,var(--c) 14%,transparent)}
+.pop small{margin-left:auto;color:var(--mute);font-weight:500}
+.adv{display:inline-flex;align-items:center;gap:5px;border:1px solid color-mix(in srgb,var(--c) 40%,var(--line));color:var(--c);background:var(--card);border-radius:8px;padding:4px 10px;font-size:12px;font-weight:700;white-space:nowrap;min-height:30px}
+.adv:hover{background:color-mix(in srgb,var(--c) 12%,var(--card))}
+.adv svg.i{width:14px;height:14px}
+
+/* ---------- INICIO (panel) ---------- */
+.hello{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin:6px 0 18px}
+.hello h2{font-size:clamp(22px,2.6vw,28px);margin:0;line-height:1.2}
+.hello p{margin:2px 0 0;color:var(--mute)}
+.hello .btn.pri{min-height:46px;padding:0 20px;font-size:15px;border-radius:12px}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.fcard{position:relative;border:0;text-align:left;background:var(--card);border-radius:var(--r);padding:16px 16px 14px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:2px;overflow:hidden}
+.fcard::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:var(--c)}
+.fcard:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(15,40,80,.12)}
+.fcard .ico{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c);margin-bottom:8px}
+.fcard b{font-size:34px;line-height:1;font-weight:800}
+.fcard span{color:var(--mute);font-size:14px;font-weight:600}
+.fcard small{color:var(--mute);font-size:12px}
+.fcard .arrow{position:absolute;right:-9px;top:50%;width:18px;height:18px;transform:translateY(-50%) rotate(45deg);background:var(--bg);z-index:1;display:none}
+.fcard.late{background:color-mix(in srgb,var(--late) 10%,var(--card))}
+.fcard.late b{color:var(--late)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+.pnl{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:16px 18px}
+.pnl h3{margin:0 0 10px;font-size:16px;display:flex;align-items:center;gap:8px}
+.pnl h3 .n{margin-left:auto;font-size:12px;color:var(--mute);font-weight:600}
+.pnl h3 .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.row{display:flex;align-items:center;gap:10px;padding:9px 6px;border-radius:10px;cursor:pointer}
+.row:hover{background:var(--soft)}
+.row+.row{border-top:1px solid var(--line)}
+.row .g{flex:1;min-width:0}
+.row .g b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .g small{color:var(--mute);font-size:12px;display:flex;gap:8px;flex-wrap:wrap}
+.chipd{font-size:12px;font-weight:700;white-space:nowrap;padding:2px 8px;border-radius:8px;background:var(--soft)}
+.chipd.late{background:color-mix(in srgb,var(--late) 14%,transparent);color:var(--late)}
+.chipd.soon{background:color-mix(in srgb,var(--soon) 16%,transparent);color:var(--soon)}
+.spaces{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.scard{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:14px 16px;border:0;text-align:left;display:grid;gap:8px}
+.scard:hover{box-shadow:0 6px 20px rgba(15,40,80,.12)}
+.scard .h{display:flex;align-items:center;gap:8px;font-weight:700}
+.scard .h small{margin-left:auto;color:var(--mute);font-weight:600}
+.stack{display:flex;height:10px;border-radius:6px;overflow:hidden;background:var(--soft)}
+.stack i{display:block;height:100%}
+.scard .l{display:flex;gap:10px;font-size:12px;color:var(--mute);flex-wrap:wrap}
+.team{display:flex;flex-wrap:wrap;gap:10px}
+.tm{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:12px;padding:8px 12px 8px 8px;border:0;text-align:left}
+.tm:hover{background:color-mix(in srgb,var(--prog) 12%,var(--soft))}
+.tm .av{width:34px;height:34px;font-size:13px}
+.tm b{display:block;font-size:14px;line-height:1.2}
+.tm small{color:var(--mute);font-size:12px}
+.tm small.hot{color:var(--late);font-weight:700}
+.secT{font-size:17px;margin:24px 0 10px;display:flex;align-items:center;gap:8px}
+
+/* ---------- tabla ---------- */
+.tblw{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:4px 14px 8px;margin-top:8px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;font-weight:600;color:var(--mute);font-size:12px;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr.t{cursor:pointer}
+.tbl tr.t:hover td{background:var(--soft)}
+.tbl tr.t td:first-child{border-left:3px solid transparent}
+.tbl tr.t.late td:first-child{border-left-color:var(--late)}
+.tbl tr.t.soon td:first-child{border-left-color:var(--soon)}
+.tbl .gh td{padding:18px 8px 8px;border-bottom:0}
+.gh .st{font-size:13px;padding:5px 12px 5px 10px}
+.gh .cnt{color:var(--mute);font-size:13px;margin-left:8px;font-weight:600}
+.tname{font-weight:600}
+.tname small{color:var(--mute);font-weight:500;margin-left:8px;white-space:nowrap;font-size:12px}
+.isdone .tname{color:var(--mute)}
+.due{white-space:nowrap}
+.due.late{color:var(--late);font-weight:700}.due.soon{color:var(--soon);font-weight:700}
+.pr-alta{color:var(--late);font-weight:700}.pr-baja{color:var(--mute)}
+.person{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.spc{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;color:var(--mute)}
+
+/* ---------- tablero ---------- */
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(232px,1fr);gap:14px;overflow-x:auto;padding:12px 0 10px}
+.col{background:color-mix(in srgb,var(--c) 7%,var(--soft));border-radius:var(--r);padding:10px;min-height:260px;display:flex;flex-direction:column;gap:10px;border-top:5px solid var(--c)}
+.col.over{outline:3px dashed var(--c);outline-offset:-3px}
+.col h3{font-size:15px;margin:2px 4px;display:flex;gap:8px;align-items:center;color:var(--c)}
+.col h3 span{margin-left:auto;background:var(--card);color:var(--ink);font-size:12px;border-radius:10px;padding:1px 9px}
+.col h3 small{display:block;color:var(--mute);font-weight:500;font-size:12px}
+.card{background:var(--card);border-radius:12px;padding:12px;cursor:grab;display:grid;gap:8px;box-shadow:var(--sh)}
+.card:hover{box-shadow:0 6px 20px rgba(15,40,80,.14)}
+.card.late{box-shadow:inset 3px 0 0 var(--late),var(--sh)}.card.soon{box-shadow:inset 3px 0 0 var(--soon),var(--sh)}
+.card .meta{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:12px;color:var(--mute);align-items:center}
+.card .bot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.addc{border:1px dashed color-mix(in srgb,var(--c) 45%,var(--line));background:none;color:var(--mute);text-align:center;padding:8px;border-radius:10px;font-weight:600}
+.addc:hover{background:var(--card);color:var(--ink)}
+.bar{height:4px;border-radius:3px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:var(--real)}
+
+/* ---------- calendario ---------- */
+.calbar{display:flex;align-items:center;gap:8px;padding:12px 0;flex-wrap:wrap}
+.calbar h2{font-size:20px;margin:0 8px 0 0}
+.calw{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.cal .dh{font-size:12px;color:var(--mute);padding:8px;text-align:center;font-weight:700;border-bottom:1px solid var(--line)}
+.cal .d{min-height:108px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px;display:flex;flex-direction:column;gap:3px;cursor:cell}
+.cal .d:nth-child(7n){border-right:0}
+.cal .d.out{background:var(--soft);opacity:.7}
+.cal .d .num{font-size:12px;padding:2px 6px;align-self:flex-end;font-weight:600}
+.cal .d.today .num{color:var(--cream);background:var(--brand);border-radius:10px}
+.cal .ev{font-size:12px;padding:3px 7px;border-radius:6px;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;border-left:3px solid var(--c)}
+.cal .ev.late{border-left-color:var(--late);background:color-mix(in srgb,var(--late) 14%,transparent)}
+.cal .more{font-size:11px;color:var(--mute);padding-left:4px}
+
+/* ---------- estadísticas / miembros ---------- */
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mute);margin-bottom:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.br{display:grid;grid-template-columns:140px minmax(0,1fr);gap:3px 12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.br .l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;display:flex;gap:8px;align-items:center}
+.br .b{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--soft);align-self:center}
+.br .x{grid-column:2;font-size:12px;color:var(--mute)}
+.mem{max-width:680px}
+.mem .it{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.mem .it span{flex:1;overflow-wrap:anywhere}
+.mem form{display:flex;gap:8px;margin:0 0 12px}
+.mem form input{flex:1;min-height:42px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+
+/* ---------- panel del pendiente ---------- */
+.shade{position:fixed;inset:0;background:rgba(5,15,35,.45);z-index:20;backdrop-filter:blur(2px)}
+.panel{position:fixed;top:0;right:0;bottom:0;width:min(640px,100%);background:var(--bg);z-index:21;box-shadow:-10px 0 40px rgba(0,0,0,.2);overflow-y:auto;padding:16px clamp(16px,3vw,32px) 40px}
+.pbar{display:flex;gap:4px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.pbar .sp{flex:1}
+.ib{display:inline-flex;align-items:center;gap:6px;border:0;background:none;border-radius:8px;padding:6px 10px;color:var(--mute);font-size:14px;min-height:36px;text-decoration:none;font-weight:600}
+.ib:hover{background:var(--soft);color:var(--ink)}
+.ib.danger:hover{color:var(--late)}
+.ptitle{font-size:28px;font-weight:800;line-height:1.2;border:0;background:none;width:100%;padding:4px 0;resize:none;overflow:hidden}
+.ptitle:focus{outline:none}
+.stepper{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:14px 0 12px;background:var(--card);border-radius:var(--r);padding:14px 8px 12px;box-shadow:var(--sh)}
+.step{border:0;background:none;display:grid;justify-items:center;gap:6px;position:relative;padding:0 2px;color:var(--mute);font-size:12px;font-weight:700}
+.step::before{content:"";position:absolute;top:15px;left:-50%;width:100%;height:3px;background:var(--line);z-index:0}
+.step:first-child::before{display:none}
+.step.done::before,.step.cur::before{background:var(--c)}
+.step .b{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:3px solid var(--line);position:relative;z-index:1;color:transparent}
+.step.done .b{background:var(--c);border-color:var(--c);color:var(--on-c)}
+.step.cur .b{border-color:var(--c);background:color-mix(in srgb,var(--c) 20%,var(--card));color:var(--c);box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 18%,transparent)}
+.step.cur{color:var(--ink)}
+.step .b svg.i{width:16px;height:16px;stroke-width:3}
+.next{display:flex;gap:10px;align-items:center;margin-bottom:16px;flex-wrap:wrap}
+.next .go{flex:1;min-height:48px;border:0;border-radius:12px;background:var(--c);color:var(--on-c);font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px}
+.next .go:hover{filter:brightness(1.08)}
+.next .back{min-height:48px}
+.props{display:grid;grid-template-columns:150px minmax(0,1fr);gap:2px 10px;font-size:14px;background:var(--card);border-radius:var(--r);padding:10px 14px;box-shadow:var(--sh)}
+.props label{color:var(--mute);padding:8px 0;display:flex;align-items:center;gap:8px}
+.props label svg.i{width:15px;height:15px}
+.props input,.props select{border:1px solid transparent;background:none;border-radius:8px;padding:6px 8px;width:100%;min-height:38px}
+.props input:hover,.props select:hover{background:var(--soft)}
+.props input:focus,.props select:focus{border-color:var(--line);background:var(--card)}
+.ph{font-size:13px;font-weight:800;color:var(--mute);margin:22px 0 8px;display:flex;justify-content:space-between;align-items:center}
+.desc{width:100%;min-height:160px;font-size:15px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card);resize:vertical;line-height:1.55}
+.clw{background:var(--card);border-radius:12px;padding:6px 10px;box-shadow:var(--sh)}
+.cl{display:flex;gap:8px;align-items:center;padding:2px 0}
+.cl input[type=checkbox]{width:18px;height:18px;accent-color:var(--real)}
+.cl input[type=text]{flex:1;border:0;background:none;padding:7px 4px;border-radius:6px}
+.cl input[type=text]:hover{background:var(--soft)}
+.cl.ok input[type=text]{text-decoration:line-through;color:var(--mute)}
+.cl .x{opacity:.35}.cl:hover .x{opacity:1}
+.cm{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.cm p{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.cm small{color:var(--mute)}
+.cm.sys p{color:var(--mute);font-size:13px}
+.cmf{display:flex;gap:8px;margin-top:10px}
+.cmf textarea{flex:1;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card);resize:vertical}
+.pfoot{font-size:12px;color:var(--mute);margin-top:22px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;z-index:60;font-size:14px;max-width:90vw;font-weight:600;display:flex;gap:8px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.toast i{width:10px;height:10px;border-radius:50%;background:var(--c,var(--real))}
+.menu{display:none}
+.crit{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent)}
+.crit svg.i{width:13px;height:13px}
+button.crit:hover{background:color-mix(in srgb,var(--c) 24%,transparent)}
+.seg.crit3 button.on{color:light-dark(#fff,#0b0e14)}
+.pop button .crit{pointer-events:none}
+.ro input,.ro button.dotb{pointer-events:none}
+.nota{font-size:13px;color:var(--mute);background:var(--soft);border-radius:10px;padding:8px 12px;margin:0 0 10px;display:flex;gap:8px;align-items:center}
+.nav a.lnk{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border-radius:10px;color:var(--side-ink);min-height:40px;opacity:.86;text-decoration:none}
+.nav a.lnk:hover{background:rgba(255,255,255,.08);opacity:1}
+.me a.salir{border:0;background:rgba(255,255,255,.1);color:var(--side-ink);border-radius:8px;padding:5px 10px;font-size:13px;text-decoration:none}
+.lgf{display:grid;gap:12px;text-align:left}
+.lgf label{display:grid;gap:5px;font-size:14px;font-weight:600}
+.lgf input{min-height:46px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card);font-size:16px}
+.lgerr{margin:0;color:var(--late);font-size:14px;font-weight:600}
+.accb{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.cred{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.7}
+.cred b{font-family:ui-monospace,monospace;font-size:15px}
+.modo{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:0;background:none;border-radius:10px;color:var(--side-ink);min-height:40px;opacity:.86;text-align:left}
+.modo:hover{background:rgba(255,255,255,.08);opacity:1}
+.modo b{margin-left:auto;font-size:12px;font-weight:600;opacity:.75}
+/* cambio rápido de estado: 3 botones */
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card);vertical-align:middle}
+.seg button{display:flex;align-items:center;justify-content:center;gap:5px;border:0;background:none;padding:6px 10px;font-size:12px;font-weight:700;color:var(--mute);min-height:34px;white-space:nowrap}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button:hover{color:var(--c);background:color-mix(in srgb,var(--c) 10%,transparent)}
+.seg button.on{background:var(--c);color:var(--on-c)}
+.seg svg.i{width:14px;height:14px}
+.card .seg{display:flex}.card .seg button{flex:1;padding:6px 4px;font-size:11px;gap:4px}
+/* detalle visible en la fila */
+.tdesc{margin:5px 0 0;color:var(--mute);font-size:13.5px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;max-width:68ch}
+.card .tdesc{font-size:13px;-webkit-line-clamp:3;margin:0}
+.tbl td.c-name{min-width:220px}
+.tblw{overflow-x:auto}
+.tbl .seg button{padding:6px 8px}
+.row{flex-wrap:wrap}.row .rs{flex-basis:100%;padding-left:40px}
+.row .seg button{min-height:30px;padding:4px 10px}
+/* edición rápida en lista y tablero */
+.cb{display:inline-flex;align-items:center;gap:7px;border:1px solid transparent;background:none;border-radius:8px;padding:3px 6px;margin:-3px -6px;white-space:nowrap;max-width:100%;text-align:left}
+.cb:hover{border-color:var(--line);background:var(--card)}
+.cb.vacio{color:var(--mute)}
+.pop .pq{width:100%;min-height:36px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin-bottom:4px;background:var(--card)}
+.pop .lst{max-height:280px;overflow-y:auto}
+.pop .sep{border-top:1px solid var(--line);margin:4px 0}
+.pop .add{color:var(--brand);font-weight:700}
+.pop form{display:grid;gap:8px;padding:6px;min-width:250px}
+.pop form b{font-size:14px}
+.pop form input{min-height:38px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--card);width:100%}
+.pop form .fila{display:flex;gap:8px;justify-content:flex-end}
+.pop .dot{width:11px;height:11px}
+/* página Equipo */
+.eq{display:grid;gap:16px;max-width:900px}
+.ptab{width:100%;border-collapse:collapse;font-size:14px}
+.ptab th{text-align:left;color:var(--mute);font-size:12px;font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}
+.ptab td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.ptab input{width:100%;min-height:36px;border:1px solid transparent;border-radius:8px;padding:5px 8px;background:none}
+.ptab input:hover{background:var(--soft)}.ptab input:focus{border-color:var(--line);background:var(--card)}
+.ptab .num{color:var(--mute);white-space:nowrap}
+.addrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.addrow input{flex:1 1 180px;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:6px 12px;background:var(--card)}
+.dotb{width:22px;height:22px;border-radius:7px;border:0;flex:none}
+.tag{font-size:11px;font-weight:700;padding:1px 7px;border-radius:6px;background:var(--soft);color:var(--mute)}
+@media (max-width:820px){.ptab thead{display:none}.ptab tr{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:2px 8px;padding:8px 0;border-bottom:1px solid var(--line)}.ptab td{border:0;padding:0}.ptab td.w{grid-column:2/4}}
+
+@media (max-width:1100px){
+  .flow{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid2{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:820px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .side{position:fixed;inset:0 auto 0 0;width:276px;z-index:30;transform:translateX(-100%);transition:transform .2s}
+  .side.open{transform:none;box-shadow:4px 0 30px rgba(0,0,0,.3)}
+  .menu{display:inline-flex}
+  .top{padding-top:12px}
+  .tblw{padding:4px 10px}
+  .tbl,.tbl tbody{display:block}
+  .tbl thead{display:none}
+  .tbl tr.t{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:12px 4px;border-bottom:1px solid var(--line)}
+  .tbl tr.t td{border:0!important;padding:0;background:none!important}
+  .tbl tr.t td.c-name{flex-basis:100%}
+  .tbl tr.t td.c-x{font-size:13px}
+  .tbl .gh{display:block}.tbl .gh td{display:block}
+  .props{grid-template-columns:118px minmax(0,1fr)}
+  .cal .d{min-height:66px}
+  .cal .ev{font-size:10px;padding:1px 3px}
+  .step{font-size:11px}
+}
+@media (max-width:480px){.flow{gap:8px}.fcard{padding:12px}.fcard b{font-size:28px}}
+@media (prefers-reduced-motion:no-preference){.fcard,.scard,.card{transition:transform .15s,box-shadow .15s}}
 </style>
 </head>
 <body>
-  <div class="card">
-    <div class="logo"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div>
-    <h1>Pendientes del equipo</h1>
-    <p>Abriendo la app… entra con tu cuenta Google.</p>
-    <a href="https://script.google.com/macros/s/AKfycbyM7OUfqKTXd7h_C-Kb1JTLKPS4MNZ9QkZcAdYji0QSLaqlx9TSSt9h20ciYVsMA3FbeQ/exec">Abrir la app</a>
+<div id="root"></div>
+
+<script type="module">
+/* =========================================================================
+   CONFIGURACIÓN  (lo único que tienes que editar)
+   ========================================================================= */
+const CONFIG = {
+  appNombre: "Pendientes del equipo",
+
+  // Link del servidor (Apps Script → Implementar → URL de la aplicación web)
+  apiUrl: "https://script.google.com/macros/s/AKfycbyM7OUfqKTXd7h_C-Kb1JTLKPS4MNZ9QkZcAdYji0QSLaqlx9TSSt9h20ciYVsMA3FbeQ/exec",
+  superUsuarios: [],
+
+  diasAvisoPorDefecto: 3,
+  idioma: "es-CL"
+};
+
+/* =========================================================================
+   Íconos (SVG simples)
+   ========================================================================= */
+const P = {
+  home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
+  list: '<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/>',
+  board: '<rect x="3" y="3" width="6" height="18" rx="1.5"/><rect x="11" y="3" width="6" height="12" rx="1.5"/><path d="M19 3h2v8h-2"/>',
+  cal: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',
+  chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  bell: '<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 21h4"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2 20c.8-3.5 3.5-5 7-5s6.2 1.5 7 5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 15c2 .6 3.5 2.3 4 5"/>',
+  dl: '<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7"/>',
+  back: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  lock: '<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+  calcheck: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M9 15l2 2 4-4"/>',
+  play: '<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/>',
+  alert: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+  trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+  folder: '<path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>',
+  menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+  cloud: '<path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19 10a4 4 0 0 1-1 8z"/>',
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>',
+  send: '<path d="M3 11l18-8-8 18-2-8z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'
+};
+const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n] || ""}</svg>`;
+
+/* =========================================================================
+   Estados: el flujo de cada pendiente (3 pasos)
+   ========================================================================= */
+const ESTADOS = [
+  { k: "programada", l: "Programada", c: "var(--prog)", ico: "calcheck", plural: "Programadas", ayuda: "Agendadas para más adelante", accion: "Volver a programada" },
+  { k: "pendiente",  l: "Pendiente",  c: "var(--pend)", ico: "play",     plural: "Pendientes",  ayuda: "Hay que hacerlas",            accion: "Pasar a pendiente" },
+  { k: "realizada",  l: "Realizada",  c: "var(--real)", ico: "check",    plural: "Realizadas",  ayuda: "Terminadas",                  accion: "Marcar realizada" }
+];
+const EST = Object.fromEntries(ESTADOS.map(e => [e.k, e]));
+const idx = k => ESTADOS.findIndex(e => e.k === k);
+const siguiente = t => ESTADOS[idx(t.status) + 1] || null;
+const anterior = t => ESTADOS[idx(t.status) - 1] || null;
+const hecho = t => t.status === ESTADOS[ESTADOS.length - 1].k;  // el último estado cuenta como terminado
+const abierto = t => !hecho(t);
+// Compatibilidad con versiones anteriores
+const VIEJOS = { en_curso: "pendiente", bloqueado: "pendiente", completado: "realizada", cerrada: "realizada" };
+
+/* Modo claro / oscuro (se guarda en este navegador; si no se elige, sigue al sistema) */
+const modoActual = () => document.documentElement.dataset.modo || (matchMedia("(prefers-color-scheme: dark)").matches ? "oscuro" : "claro");
+function ponerModo(k) { document.documentElement.dataset.modo = k; try { localStorage.setItem("pendientes-modo", k); } catch (e) {} }
+try { const k = localStorage.getItem("pendientes-modo"); if (k) document.documentElement.dataset.modo = k; } catch (e) {}
+/* Criticidad de cada pendiente (campo "priority" en la base de datos) */
+const CRIT = [
+  { k: "baja",  l: "Baja",  c: "var(--c-baja)" },
+  { k: "media", l: "Media", c: "var(--c-media)" },
+  { k: "alta",  l: "Alta",  c: "var(--c-alta)" }
+];
+const CR = Object.fromEntries(CRIT.map(c => [c.k, c]));
+const crit = t => CR[t.priority] || CR.media;
+const RANGO_CRIT = { alta: 0, media: 1, baja: 2 };
+const PRIOR = { alta: "Alta", media: "Media", baja: "Baja" };
+const COLORES = ["#1a5fd6", "#14907e", "#c98a0b", "#6f5fd0", "#d86a1e", "#c2457a", "#0f7fb3", "#5f8f2e"];
+const ORD = { late: 0, soon: 1, fine: 2, none: 3, ok: 4 };
+const DEMO = !CONFIG.apiUrl || CONFIG.apiUrl.startsWith("PEGA") || new URLSearchParams(location.search).has("demo");
+let SHEET_URL = "";
+const urlApp = () => location.href.split("#")[0].split("?")[0];
+
+/* =========================================================================
+   Utilidades
+   ========================================================================= */
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pad = n => String(n).padStart(2, "0");
+const ymd = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const hoy = () => ymd(new Date());
+const fecha = s => { const [y, m, d] = String(s).split("-").map(Number); return new Date(y, (m || 1) - 1, d || 1); };
+const diasA = s => Math.round((fecha(s) - fecha(hoy())) / 864e5);
+const fmt = s => s ? fecha(s).toLocaleDateString(CONFIG.idioma, { day: "numeric", month: "short", ...(fecha(s).getFullYear() !== new Date().getFullYear() ? { year: "numeric" } : {}) }) : "";
+const fmtHora = ms => new Date(ms).toLocaleString(CONFIG.idioma, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const uidCorto = () => Math.random().toString(36).slice(2, 10);
+const iniciales = n => String(n || "?").split(/[\s@.]+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join("") || "?";
+const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+const correoOk = v => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
+
+/* Aviso abajo. accion opcional: {texto, href} */
+function toast(m, color, accion) {
+  document.querySelectorAll(".toast").forEach(x => x.remove());
+  const t = document.createElement("div"); t.className = "toast";
+  if (color) t.style.setProperty("--c", color);
+  t.innerHTML = "<i></i>"; t.append(document.createTextNode(m));
+  if (accion) { const a = document.createElement("a"); a.href = accion.href; a.target = "_blank"; a.rel = "noopener"; a.textContent = accion.texto; a.style.cssText = "color:inherit;font-weight:800;margin-left:6px"; t.append(a); }
+  document.body.append(t); setTimeout(() => t.remove(), accion ? 7000 : 2800);
+}
+function norm(t) {
+  if (t.alertDays === "" || t.alertDays == null) t = { ...t, alertDays: CONFIG.diasAvisoPorDefecto };
+  const s = VIEJOS[t.status] || t.status;
+  return EST[s] ? (s === t.status ? t : { ...t, status: s }) : { ...t, status: "pendiente" };
+}
+
+/* Alerta: late (atrasado), soon (por vencer), fine, none (sin fecha), ok (realizada) */
+function alerta(t) {
+  if (hecho(t)) return "ok";
+  if (!t.due) return "none";
+  const d = diasA(t.due);
+  if (d < 0) return "late";
+  const a = Number.isFinite(+t.alertDays) ? +t.alertDays : CONFIG.diasAvisoPorDefecto;
+  return d <= a ? "soon" : "fine";
+}
+function textoPlazo(t, corto) {
+  if (hecho(t)) return "Realizada" + (t.doneAt ? " " + fmt(t.doneAt) : "");
+  if (!t.due) return corto ? "" : "Sin fecha";
+  const d = diasA(t.due);
+  if (d < 0) return (corto ? "" : fmt(t.due) + " · ") + "atrasado " + (-d) + (d === -1 ? " día" : " días");
+  if (d === 0) return "Vence hoy";
+  if (d === 1) return "Vence mañana";
+  return fmt(t.due) + (d <= 7 ? " · en " + d + " días" : "");
+}
+
+/* =========================================================================
+   Capa de datos: Google Apps Script o Demo (misma interfaz)
+   Colecciones: tasks (pendientes), spaces (grupos), people (personas del
+   equipo, las crea cualquiera), users (quienes han entrado con Google)
+   ========================================================================= */
+/* Conexión con el servidor (Apps Script). La sesión se guarda en este equipo. */
+const TOKEN_KEY = "pendientes-sesion";
+let TOKEN = (() => { try { return localStorage.getItem(TOKEN_KEY) || ""; } catch (e) { return ""; } })();
+const guardarToken = t => { TOKEN = t || ""; try { t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY); } catch (e) {} };
+async function llamar(accion, datos = {}) {
+  let r, j;
+  try {
+    r = await fetch(CONFIG.apiUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ accion, token: TOKEN, ...datos }) });
+  } catch (e) { throw new Error("Sin conexión. Revisa tu internet e inténtalo de nuevo."); }
+  try { j = await r.json(); } catch (e) { throw new Error("El servidor no respondió bien. Inténtalo de nuevo."); }
+  if (!j.ok) {
+    if (j.error === "SESION") { guardarToken(""); setTimeout(() => location.reload(), 400); throw new Error("Tu sesión terminó. Vuelve a entrar."); }
+    throw new Error(j.error);
+  }
+  return j.data;
+}
+
+function apiRemota() {
+  let primera = null, timer = null, cbData = null, cbAuth = null;
+  const ocupado = () => Object.keys(cola).length > 0 || Object.values(enVuelo).some(Boolean);
+  const emitir = r => {
+    if (!cbData) return;
+    SHEET_URL = r.sheetUrl || "";
+    if (r.yo && S.user) Object.assign(S.user, r.yo);
+    cbData("people", r.people || []); cbData("spaces", r.spaces || []); cbData("users", []);
+    cbData("members", { emails: [], supers: [] }); cbData("tasks", r.tasks || []);
+  };
+  const traer = async () => { try { const r = await llamar("cargar"); if (!ocupado()) emitir(r); } catch (e) { /* sin señal: reintenta */ } };
+  const entrar = async () => {
+    if (!TOKEN) { cbAuth(null); return; }
+    try { const r = await llamar("cargar"); primera = r; SHEET_URL = r.sheetUrl || ""; cbAuth(r.yo); }
+    catch (e) { if (TOKEN) mostrarError(e); }
+  };
+  return {
+    onAuth: cb => { cbAuth = cb; entrar(); },
+    login: async (usuario, clave) => { const r = await llamar("login", { usuario, clave }); guardarToken(r.token); await entrar(); },
+    logout: async () => { guardarToken(""); cbAuth(null); },
+    cambiarClave: async (actual, nueva) => { const r = await llamar("cambiarClave", { actual, nueva }); guardarToken(r.token); },
+    registrar: async () => {},
+    escuchar(alLlegar) {
+      cbData = alLlegar;
+      if (primera) { emitir(primera); primera = null; }
+      timer = setInterval(() => { if (!document.hidden && !$("#pop")) traer(); }, 30000);   // revisa cambios de otros cada 30 s
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) traer(); });
+      return () => { clearInterval(timer); cbData = null; };
+    },
+    nuevoId: c => (c === "people" ? "p" : c === "spaces" ? "f" : "t") + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    guardar: (c, id, data) => llamar("guardar", { col: c, id, data }),
+    borrar: (c, id) => llamar("borrar", { col: c, id }),
+    usuario: (id, datos) => llamar("usuario", { id, datos })
+  };
+}
+function mostrarError(e) {
+  $("#root").innerHTML = `<div class="login"><div class="card"><div class="logo" style="background:var(--late)">${ic("alert")}</div><h1>No se pudo abrir</h1><p></p><button class="gbtn" onclick="location.reload()">Reintentar</button></div></div>`;
+  $("#root .card p").textContent = (e && e.message) || "Revisa tu conexión e inténtalo de nuevo.";
+}
+
+function apiDemo() {
+  const K = "pendientes-demo-v4";
+  let st = null;
+  try { st = JSON.parse(localStorage.getItem(K)); } catch (e) {}
+  if (!st) {
+    const d = n => { const x = new Date(); x.setDate(x.getDate() + n); return ymd(x); };
+    st = {
+      users: [{ id: "u1", name: "Usuario Demo", email: "demo@ejemplo.cl" }],
+      people: [
+        { id: "p2", name: "Pedro Soto", email: "pedro@ejemplo.cl", cargo: "Mecánico" },
+        { id: "p3", name: "Camila Rojas", email: "camila@ejemplo.cl", cargo: "Bodega" },
+        { id: "p4", name: "Jorge Díaz", email: "", cargo: "Supervisor" }
+      ],
+      spaces: [
+        { id: "s1", name: "Mantención", color: COLORES[0], createdAt: 1 },
+        { id: "s2", name: "Bodega", color: COLORES[1], createdAt: 2 },
+        { id: "s3", name: "Seguridad", color: COLORES[2], createdAt: 3 }
+      ],
+      tasks: [
+        { id: "t1", title: "Cambio de neumáticos camioneta 12", spaceId: "s1", ownerUid: "p2", due: d(-2), status: "pendiente", priority: "alta", alertDays: 3, desc: "Coordinar con proveedor.", checklist: [{ id: "a", text: "Cotizar", done: true }, { id: "b", text: "Agendar", done: false }], comments: [], createdAt: 1, createdBy: "u1" },
+        { id: "t2", title: "Reponer filtros de aire", spaceId: "s2", ownerUid: "u1", due: d(1), status: "pendiente", priority: "media", alertDays: 3, checklist: [], comments: [], createdAt: 2, createdBy: "u1" },
+        { id: "t3", title: "Charla de 5 minutos: cinturón de seguridad", spaceId: "s3", ownerUid: "p3", due: d(6), status: "programada", priority: "media", alertDays: 2, checklist: [], comments: [], createdAt: 3, createdBy: "u1" },
+        { id: "t4", title: "Inventario de lubricantes", spaceId: "s2", ownerUid: "p2", due: d(-6), status: "realizada", doneAt: d(-7), priority: "baja", checklist: [], comments: [], createdAt: 4, createdBy: "u1" },
+        { id: "t5", title: "Revisar horómetros de la semana", spaceId: "s1", ownerUid: "u1", due: d(-1), status: "pendiente", priority: "alta", alertDays: 1, checklist: [], comments: [], createdAt: 5, createdBy: "p4" },
+        { id: "t6", title: "Actualizar matriz de procedimientos", spaceId: "s3", ownerUid: "p4", due: d(10), status: "programada", priority: "media", checklist: [], comments: [], createdAt: 6, createdBy: "u1" },
+        { id: "t7", title: "Mantención preventiva grúa horquilla", spaceId: "s1", ownerUid: "p4", due: d(0), status: "realizada", doneAt: d(0), priority: "alta", checklist: [], comments: [], createdAt: 7, createdBy: "u1" },
+        { id: "t8", title: "Ordenar repuestos críticos", spaceId: "s2", ownerUid: "p3", due: d(3), status: "pendiente", priority: "media", checklist: [], comments: [], createdAt: 8, createdBy: "u1" }
+      ],
+      members: ["demo@ejemplo.cl"],
+      supers: ["demo@ejemplo.cl"]
+    };
+  }
+  const yo = { uid: "u1", name: "Usuario Demo", email: "demo@ejemplo.cl", photo: "", super: true, usuario: "demo" };
+  let cbAuth = () => {}, cbData = null;
+  const persistir = () => { try { localStorage.setItem(K, JSON.stringify(st)); } catch (e) {} };
+  const emitir = () => { if (cbData) { for (const c of ["users", "people", "spaces"]) cbData(c, st[c]); cbData("members", { emails: st.members, supers: st.supers || [] }); cbData("tasks", st.tasks); } };
+  const sesion = () => { try { return sessionStorage.getItem(K + "-s") === "1"; } catch (e) { return false; } };
+  return {
+    onAuth: cb => { cbAuth = cb; cb(sesion() ? yo : null); },
+    login: async () => { try { sessionStorage.setItem(K + "-s", "1"); } catch (e) {} cbAuth(yo); },
+    logout: async () => { try { sessionStorage.removeItem(K + "-s"); } catch (e) {} cbAuth(null); },
+    registrar: async () => {},
+    escuchar(alLlegar) { cbData = alLlegar; setTimeout(emitir, 50); return () => { cbData = null; }; },
+    nuevoId: c => (c === "people" ? "p" : "") + uidCorto(),
+    guardar: async (c, id, data) => {
+      const arr = st[c]; const i = arr.findIndex(x => x.id === id);
+      if (i >= 0) arr[i] = { ...arr[i], ...data }; else arr.push({ ...data, id });
+      persistir(); emitir();
+    },
+    borrar: async (c, id) => { st[c] = st[c].filter(x => x.id !== id); persistir(); emitir(); },
+    guardarAcceso: async o => { if (o.emails) st.members = o.emails; if (o.supers) st.supers = o.supers; persistir(); emitir(); },
+    cambiarClave: async () => {},
+    usuario: async (id, datos) => {
+      const p = st.people.find(x => x.id === id) || st.users.find(x => x.id === id); if (!p) throw new Error("La persona no existe");
+      if (datos.usuario !== undefined) p.usuario = String(datos.usuario).toLowerCase();
+      if (datos.super !== undefined) p.super = !!datos.super;
+      if (datos.activo !== undefined) p.activo = !!datos.activo; else if (p.usuario) p.activo = true;
+      persistir(); emitir(); return { ...p };
+    }
+  };
+}
+
+/* =========================================================================
+   Estado de la app
+   ========================================================================= */
+let api;
+const S = {
+  user: null, tasks: [], spaces: [], users: [], people: [], members: [], supers: [],
+  loaded: false, denied: false, pendientesSync: false,
+  scope: "todos",          // "todos" | "mios" | id de grupo | "equipo"
+  view: "inicio",          // inicio | tabla | tablero | calendario | estadisticas
+  q: "", fEstado: "recientes", fResp: "", agrupar: "estado",
+  mes: (() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); })(),
+  abierto: null, nuevoGrupo: false, menu: false
+};
+try {
+  const g = JSON.parse(localStorage.getItem("pendientes-ui-v3") || "{}");
+  for (const k of ["scope", "view", "agrupar"]) if (g[k]) S[k] = g[k];
+} catch (e) {}
+const guardarUI = () => { try { localStorage.setItem("pendientes-ui-v3", JSON.stringify({ scope: S.scope, view: S.view, agrupar: S.agrupar })); } catch (e) {} };
+
+/* ---------- personas: usuarios que entraron + personas agregadas a mano ---------- */
+const dueños = () => CONFIG.superUsuarios.map(x => x.toLowerCase());
+const esSuper = () => !!S.user && !!S.user.super;
+const mail = x => (x && x.email || "").toLowerCase();
+const usuario = id => S.users.find(u => u.id === id) || S.people.find(p => p.id === id);
+// Si una persona agregada a mano tiene el mismo correo que alguien que ya entró, se tratan como la misma.
+function canon(id) {
+  if (!id) return "";
+  const p = S.people.find(x => x.id === id);
+  if (p && mail(p)) { const u = S.users.find(x => mail(x) === mail(p)); if (u) return u.id; }
+  return id;
+}
+function personas() {
+  const lista = S.users.map(u => ({ ...u, tipo: "usuario" }));
+  S.people.forEach(p => { if (!mail(p) || !S.users.some(u => mail(u) === mail(p))) lista.push({ ...p, tipo: "persona" }); });
+  return lista.sort((a, b) => String(a.name || a.email).localeCompare(String(b.name || b.email)));
+}
+const nombre = id => { const u = usuario(id); return u ? (u.name || u.email || "Sin nombre") : (id ? "Persona eliminada" : "Sin asignar"); };
+const primerNombre = id => nombre(id).split(" ")[0];
+const correoDe = id => { const c = canon(id); return mail(usuario(c)) || mail(usuario(id)); };
+const grupo = id => S.spaces.find(s => s.id === id);
+const esMio = t => !!S.user && canon(t.ownerUid) === S.user.uid;
+function colorDe(id) { return COLORES[[...String(id || "x")].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORES.length]; }
+function avatar(id, size = 26) {
+  const u = usuario(canon(id)) || usuario(id);
+  if (u && u.photo && /^https:\/\//.test(u.photo)) return `<img class="av" src="${esc(u.photo)}" alt="" referrerpolicy="no-referrer" style="width:${size}px;height:${size}px">`;
+  return `<i class="av" style="background:${id ? colorDe(canon(id)) : "var(--line)"};width:${size}px;height:${size}px;font-size:${Math.round(size * .4)}px">${esc(id ? iniciales(nombre(id)) : "–")}</i>`;
+}
+const pill = (t, boton) => { const e = EST[t.status]; return boton ? `<button class="st" style="--c:${e.c}" data-menu="estado" data-tid="${esc(t.id)}" aria-label="Cambiar estado: ${e.l}">${e.l}</button>` : `<span class="st" style="--c:${e.c}">${e.l}</span>`; };
+const seg = t => `<div class="seg" role="group" aria-label="Estado">${ESTADOS.map(e => `<button class="${t.status === e.k ? "on" : ""}" style="--c:${e.c}" data-set="${e.k}" data-tid="${esc(t.id)}" aria-pressed="${t.status === e.k}" title="${e.l}">${ic(e.ico)}<span>${e.l}</span></button>`).join("")}</div>`;
+const detalle = t => t.desc && t.desc.trim() ? `<p class="tdesc">${esc(t.desc.trim())}</p>` : "";
+const btnAvanzar = t => { const n = siguiente(t); return n ? `<button class="adv" style="--c:${n.c}" data-avanzar="${esc(t.id)}">${ic(n.ico)}${esc(n.accion)}</button>` : ""; };
+const btnResp = (t, size = 22, corto) => `<button class="cb person ${t.ownerUid ? "" : "vacio"}" data-menu="resp" data-tid="${esc(t.id)}" title="Cambiar responsable">${avatar(t.ownerUid, size)}${esc(corto ? primerNombre(t.ownerUid) : nombre(t.ownerUid))}</button>`;
+const btnGrupo = t => { const g = grupo(t.spaceId); return `<button class="cb spc ${g ? "" : "vacio"}" data-menu="grupo" data-tid="${esc(t.id)}" title="Cambiar familia">${g ? `<span class="dot" style="background:${esc(g.color)}"></span>${esc(g.name)}` : "+ Familia"}</button>`; };
+const btnCrit = t => { const c = crit(t); return `<button class="crit" style="--c:${c.c}" data-menu="crit" data-tid="${esc(t.id)}" title="Cambiar criticidad">${ic("flag")}${c.l}</button>`; };
+const segCrit = t => `<div class="seg crit3" role="group" aria-label="Criticidad">${CRIT.map(c => `<button class="${crit(t).k === c.k ? "on" : ""}" style="--c:${c.c}" data-setcrit="${c.k}" data-tid="${esc(t.id)}" aria-pressed="${crit(t).k === c.k}">${ic("flag")}<span>${c.l}</span></button>`).join("")}</div>`;
+const btnFecha = t => `<button class="cb due ${alerta(t)} ${t.due || hecho(t) ? "" : "vacio"}" data-menu="fecha" data-tid="${esc(t.id)}" title="Cambiar fecha">${esc(textoPlazo(t) === "Sin fecha" ? "+ Fecha" : textoPlazo(t))}</button>`;
+
+/* ---- guardado automático: junta cambios y guarda de a uno ---- */
+const cola = {}, timers = {}, enVuelo = {};
+function setSync(txt) { const el = $("#sync"); if (el) el.innerHTML = txt ? ic("cloud") + esc(txt) : ""; }
+function parchar(id, cambios, inmediato) {
+  const t = S.tasks.find(x => x.id === id); if (!t) return;
+  Object.assign(t, cambios);
+  cola[id] = { ...(cola[id] || {}), ...cambios, updatedAt: Date.now(), updatedBy: S.user.uid };
+  clearTimeout(timers[id]);
+  timers[id] = setTimeout(() => vaciar(id), inmediato ? 0 : 600);
+  setSync("Guardando…");
+}
+async function vaciar(id) {
+  if (enVuelo[id]) { timers[id] = setTimeout(() => vaciar(id), 250); return; }
+  const data = cola[id]; if (!data) return;
+  delete cola[id]; enVuelo[id] = true;
+  try { await api.guardar("tasks", id, data); setSync(S.pendientesSync ? "Guardado en este equipo, se sube al volver la señal" : "Guardado"); }
+  catch (e) { setSync("No se pudo guardar"); toast(mensajeError(e), "var(--late)"); }
+  enVuelo[id] = false;
+}
+function mensajeError(e) {
+  if (e && e.code === "permission-denied") return "No tienes permiso. Pídele al administrador que agregue tu correo.";
+  return "Error: " + ((e && e.message) || "no se pudo completar");
+}
+const historial = (t, texto) => [...(t.comments || []), { by: S.user.uid, at: Date.now(), text: texto, sys: true }];
+
+/* ---- cambios con registro en el historial ---- */
+function cambiarEstado(t, k) {
+  if (!EST[k] || t.status === k) return;
+  const de = EST[t.status], a = EST[k];
+  parchar(t.id, { status: k, doneAt: k === ESTADOS[ESTADOS.length - 1].k ? (t.doneAt || hoy()) : "", comments: historial(t, `estado: ${de ? de.l : "?"} → ${a.l}`) }, true);
+  toast(`"${(t.title || "Sin título").slice(0, 40)}" pasó a ${a.l}`, a.c);
+  refrescar();
+}
+function asignar(t, id) {
+  if ((t.ownerUid || "") === (id || "")) return;
+  parchar(t.id, { ownerUid: id || "", comments: historial(t, `responsable: ${nombre(t.ownerUid)} → ${nombre(id)}`) }, true);
+  const correo = correoDe(id);
+  if (id && canon(id) !== S.user.uid && correo) toast(`Asignado a ${nombre(id)}.`, "var(--prog)", { texto: "Avisarle por Gmail →", href: linkGmail(correo, "Te asigné un pendiente: " + (t.title || ""), cuerpoRecordatorio(t, true)) });
+  else toast(id ? `Asignado a ${nombre(id)}` : "Quedó sin responsable", "var(--prog)");
+  refrescar();
+}
+function moverGrupo(t, id) {
+  if ((t.spaceId || "") === (id || "")) return;
+  parchar(t.id, { spaceId: id || "", comments: historial(t, `familia: ${(grupo(t.spaceId) || {}).name || "Sin familia"} → ${(grupo(id) || {}).name || "Sin familia"}`) }, true);
+  refrescar();
+}
+function cambiarFecha(t, v) {
+  if ((t.due || "") === (v || "")) return;
+  parchar(t.id, { due: v || "", comments: historial(t, `fecha compromiso: ${fmt(t.due) || "sin fecha"} → ${fmt(v) || "sin fecha"}`) }, true);
+  refrescar();
+}
+function cambiarCrit(t, k) {
+  if (!CR[k] || crit(t).k === k) { refrescar(); return; }
+  parchar(t.id, { priority: k, comments: historial(t, `criticidad: ${crit(t).l} → ${CR[k].l}`) }, true);
+  toast(`Criticidad ${CR[k].l.toLowerCase()}`, CR[k].c);
+  refrescar();
+}
+function refrescar() { cerrarPop(); render(); if (S.abierto) pintarPanel(); }
+
+/* ---- personas y familias (solo usuarios Super) ---- */
+async function crearPersona(name, email, cargo) {
+  const id = api.nuevoId("people");
+  const p = { name: name.trim(), email: (email || "").trim().toLowerCase(), cargo: (cargo || "").trim(), createdBy: S.user.uid, createdAt: Date.now() };
+  S.people.push({ ...p, id });
+  api.guardar("people", id, p).catch(e => toast(mensajeError(e), "var(--late)"));
+  return id;
+}
+function crearGrupo(name) {
+  const id = api.nuevoId("spaces"), color = COLORES[S.spaces.length % COLORES.length];
+  const g = { name: name.trim(), color, createdAt: Date.now(), createdBy: S.user.uid };
+  S.spaces.push({ ...g, id });
+  api.guardar("spaces", id, g).catch(e => toast(mensajeError(e), "var(--late)"));
+  return id;
+}
+async function borrarGrupo(id) {
+  const tareas = S.tasks.filter(t => t.spaceId === id);
+  tareas.forEach(t => parchar(t.id, { spaceId: "" }, true));
+  S.spaces = S.spaces.filter(s => s.id !== id);
+  if (S.scope === id) S.scope = "todos";
+  await api.borrar("spaces", id).catch(e => toast(mensajeError(e), "var(--late)"));
+  toast(tareas.length ? `Familia eliminada. ${tareas.length} pendiente${tareas.length > 1 ? "s quedaron" : " quedó"} sin familia.` : "Familia eliminada");
+  render();
+}
+async function borrarPersona(id) {
+  const n = S.tasks.filter(t => t.ownerUid === id).length;
+  S.tasks.filter(t => t.ownerUid === id).forEach(t => parchar(t.id, { ownerUid: "" }, true));
+  S.people = S.people.filter(p => p.id !== id);
+  await api.borrar("people", id).catch(e => toast(mensajeError(e), "var(--late)"));
+  toast(n ? `Persona eliminada. ${n} pendiente${n > 1 ? "s quedaron" : " quedó"} sin responsable.` : "Persona eliminada");
+  render();
+}
+
+/* =========================================================================
+   Filtros
+   ========================================================================= */
+function tareasDelAlcance() {
+  if (S.scope === "mios") return S.tasks.filter(esMio);
+  if (grupo(S.scope)) return S.tasks.filter(t => t.spaceId === S.scope);
+  return S.tasks;
+}
+function pasaBusqueda(t) {
+  const q = S.q.trim().toLowerCase();
+  if (S.fResp && (canon(t.ownerUid) || "-") !== S.fResp) return false;
+  if (q && !`${t.title} ${t.desc || ""} ${nombre(t.ownerUid)} ${(grupo(t.spaceId) || {}).name || ""}`.toLowerCase().includes(q)) return false;
+  return true;
+}
+function filtradas() {
+  return tareasDelAlcance().filter(t => {
+    const a = alerta(t), f = S.fEstado;
+    if (f === "recientes" && hecho(t) && t.doneAt && diasA(t.doneAt) < -30) return false;
+    if (f === "abiertos" && hecho(t)) return false;
+    if (EST[f] && t.status !== f) return false;
+    if ((f === "late" || f === "soon") && a !== f) return false;
+    return pasaBusqueda(t);
+  });
+}
+const ordenar = a => a.sort((x, y) => ORD[alerta(x)] - ORD[alerta(y)] || (RANGO_CRIT[crit(x).k] - RANGO_CRIT[crit(y).k]) || (hecho(x) ? String(y.doneAt || "").localeCompare(String(x.doneAt || "")) : 0) || String(x.due || "9").localeCompare(String(y.due || "9")) || (x.createdAt || 0) - (y.createdAt || 0));
+
+/* =========================================================================
+   Render
+   ========================================================================= */
+function render() {
+  const root = $("#root");
+  if (!S.user && $("#lgUser") && document.activeElement && document.activeElement.closest && document.activeElement.closest(".login form")) return;
+  if (!S.user) { root.innerHTML = DEMO || S.listo ? vistaLogin() : `<div class="login"><div class="card"><div class="logo">${ic("cloud")}</div><h1>${esc(CONFIG.appNombre)}</h1><p>Conectando…</p></div></div>`; return; }
+  if (S.denied) { root.innerHTML = vistaSinAcceso(); return; }
+  if (S.user.debeCambiar || S.cambiarClave) {
+    if (document.activeElement && document.activeElement.closest && document.activeElement.closest(".login form")) return;
+    root.innerHTML = vistaClave(); return;
+  }
+  const foco = document.activeElement && document.activeElement.closest && document.activeElement.closest(".panel,.eq");
+  const panelActual = $(".panel") ? $(".panel").dataset.id : null;
+  if (foco && foco.matches(".panel") && S.abierto && S.abierto === panelActual) { pintarMain(); pintarSide(); return; }
+  if (foco && foco.matches(".eq") && S.scope === "equipo" && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && document.activeElement.value) { pintarSide(); return; }
+  const scrollMain = $(".main") ? $(".main").scrollTop : 0;
+  const scrollPanel = $(".panel") && panelActual === S.abierto ? $(".panel").scrollTop : 0;
+  root.innerHTML = (DEMO ? `<div class="demo">Modo demo: los datos se guardan solo en este navegador. Súbela a Google Apps Script para usarla con tu equipo (ver LEEME).</div>` : "") +
+    `<div class="app"><aside class="side${S.menu ? " open" : ""}" id="side"></aside><main class="main" id="main"></main></div><div id="panelBox"></div>`;
+  pintarSide(); pintarMain(); pintarPanel();
+  $(".main").scrollTop = scrollMain;
+  if ($(".panel")) $(".panel").scrollTop = scrollPanel;
+}
+
+function vistaLogin() {
+  return `<div class="login"><div class="card">
+    <div class="logo">${ic("check")}</div>
+    <h1>${esc(CONFIG.appNombre)}</h1>
+    <p>Los compromisos del equipo en un solo lugar: quién, qué y para cuándo.</p>
+    <div class="flowmini">${ESTADOS.map(e => `<span style="background:${e.c}">${e.l}</span>`).join("")}</div>
+    ${DEMO ? `<button class="gbtn" data-a="login">Entrar al modo demo</button><p style="margin:16px 0 0;font-size:13px">Modo demo: verás datos de ejemplo.</p>` : `
+    <form class="lgf" data-f="login">
+      <label>Usuario<input id="lgUser" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+      <label>Clave<input id="lgPass" type="password" autocomplete="current-password" required></label>
+      <p class="lgerr" id="lgErr" hidden></p>
+      <button class="btn pri" id="lgBtn" style="width:100%;min-height:48px;font-size:16px">Entrar</button>
+      <p style="margin:6px 0 0;font-size:13px">¿No tienes usuario? Pídeselo al administrador de la app.</p>
+    </form>`}
+  </div></div>`;
+}
+function vistaClave() {
+  const forzada = S.user.debeCambiar;
+  return `<div class="login"><div class="card">
+    <div class="logo">${ic("key")}</div>
+    <h1>${forzada ? "Crea tu clave" : "Cambiar mi clave"}</h1>
+    <p>${forzada ? `Hola ${esc(String(S.user.name || "").split(" ")[0])}, estás usando una clave temporal. Elige una clave tuya para seguir.` : "Escribe tu clave actual y la nueva."}</p>
+    <form class="lgf" data-f="clave">
+      <label>${forzada ? "Clave temporal" : "Clave actual"}<input id="ccActual" type="password" autocomplete="current-password" required></label>
+      <label>Clave nueva (mínimo 6)<input id="ccNueva" type="password" autocomplete="new-password" minlength="6" required></label>
+      <label>Repite la clave nueva<input id="ccNueva2" type="password" autocomplete="new-password" minlength="6" required></label>
+      <p class="lgerr" id="lgErr" hidden></p>
+      <button class="btn pri" style="width:100%;min-height:48px;font-size:16px">Guardar clave</button>
+      ${forzada ? "" : `<button type="button" class="btn" data-a="cancelClave" style="width:100%">Cancelar</button>`}
+    </form>
+  </div></div>`;
+}
+function vistaSinAcceso() {
+  return `<div class="login"><div class="card"><div class="logo" style="background:var(--late)">${ic("lock")}</div>
+    <h1>Falta autorización</h1>
+    <p>Entraste como <b>${esc(S.user.email)}</b>, pero ese correo no tiene acceso. Pídele a un usuario Super que lo agregue en Personas y familias → Usuarios y acceso y vuelve a entrar.</p>
+    <button class="gbtn" data-a="logout">Salir</button></div></div>`;
+}
+
+function pintarSide() {
+  const el = $("#side"); if (!el) return;
+  const nAtras = S.tasks.filter(t => esMio(t) && alerta(t) === "late").length;
+  const nb = (id, ico, txt, n, hot) => `<button class="${S.scope === id ? "on" : ""}" data-scope="${esc(id)}">${ic(ico)}<span>${esc(txt)}</span>${n ? `<span class="n${hot ? " hot" : ""}">${n}</span>` : ""}</button>`;
+  const grupos = [...S.spaces].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+  el.innerHTML = `
+    <div class="brand"><span class="logo">${ic("check")}</span><span>${esc(CONFIG.appNombre)}</span></div>
+    <nav class="nav">
+      ${nb("todos", "home", "Todo el equipo", S.tasks.filter(abierto).length)}
+      ${nb("mios", "user", "Mis pendientes", nAtras || S.tasks.filter(t => esMio(t) && abierto(t)).length, !!nAtras)}
+      ${nb("equipo", "users", "Personas y familias", 0)}
+    </nav>
+    <div class="sec">FAMILIAS ${esSuper() ? `<button data-a="nuevoGrupo" title="Nueva familia" aria-label="Nueva familia">${ic("plus")}</button>` : ""}</div>
+    <nav class="nav">
+      ${grupos.map(s => `<button class="${S.scope === s.id ? "on" : ""}" data-scope="${esc(s.id)}"><span class="dot" style="background:${esc(s.color || COLORES[0])}"></span><span>${esc(s.name || "Sin nombre")}</span><span class="n">${S.tasks.filter(t => t.spaceId === s.id && abierto(t)).length || ""}</span></button>`).join("")}
+      ${S.nuevoGrupo ? `<form class="newspace" data-f="grupo" style="padding:4px 6px"><input id="nuevoGrp" placeholder="Nombre y Enter" maxlength="50"></form>` : ""}
+      ${!grupos.length && !S.nuevoGrupo ? `<p style="font-size:13px;opacity:.7;padding:4px 10px;margin:0">Crea familias para separar áreas, obras o proyectos.</p>` : ""}
+    </nav>
+    <div class="foot nav">
+      ${SHEET_URL ? `<a class="lnk" href="${esc(SHEET_URL)}" target="_blank" rel="noopener">${ic("list")}<span>Abrir planilla de Google</span></a>` : ""}
+      ${DEMO ? "" : `<button data-a="miClave">${ic("key")}<span>Cambiar mi clave</span></button>`}
+      ${DEMO ? `<button data-a="exportar">${ic("dl")}<span>Exportar a Excel</span></button>` : ""}
+      <button class="modo" data-a="modo">${ic(modoActual() === "oscuro" ? "sun" : "moon")}<span>${modoActual() === "oscuro" ? "Modo claro" : "Modo oscuro"}</span></button>
+      <div class="me">${avatar(S.user.uid, 30)}<span>${esc(S.user.name)}</span><button data-a="logout" title="Salir">Salir</button></div>
+    </div>`;
+  if (S.nuevoGrupo) { const i = $("#nuevoGrp"); if (i && document.activeElement !== i) i.focus(); }
+}
+
+function pintarMain() {
+  const el = $("#main"); if (!el) return;
+  if (S.scope === "equipo") { el.innerHTML = cabeceraSimple("Personas y familias", esSuper() ? "Como Super puedes agregar usuarios y editar personas y familias." : "Personas y familias del equipo.") + `<div class="view">${vistaEquipo()}</div>`; return; }
+  const g = grupo(S.scope);
+  if (S.scope !== "todos" && S.scope !== "mios" && !g) S.scope = "todos";
+  const titulo = S.scope === "mios" ? "Mis pendientes" : "Todo el equipo";
+  const base = tareasDelAlcance();
+  const nAlert = base.filter(t => ["late", "soon"].includes(alerta(t))).length;
+  const tabs = [["inicio", "home", "Inicio"], ["tabla", "list", "Lista"], ["tablero", "board", "Tablero"], ["calendario", "cal", "Calendario"], ["estadisticas", "chart", "Estadísticas"]];
+  el.innerHTML = `
+  <div class="top">
+    <div class="crumb"><button class="ib menu" data-a="menu" aria-label="Abrir menú">${ic("menu")} Menú</button><span>${g ? (esSuper() ? "Familia · toca el nombre o el color para editarla" : "Familia") : "Vista general"}</span><span class="sync" id="sync">${S.loaded ? "" : "Cargando…"}</span></div>
+    <div class="ttl">${g
+      ? (esSuper() ? `<button class="dot" style="background:${esc(g.color || COLORES[0])}" data-a="colorGrp" data-gid="${esc(g.id)}" title="Cambiar color" aria-label="Cambiar color"></button><input id="grpNombre" value="${esc(g.name)}" aria-label="Nombre de la familia" maxlength="50"><button class="ib danger" data-a="borrarGrp" data-gid="${esc(g.id)}">${ic("trash")}<span>Eliminar familia</span></button>` : `<span class="dot" style="background:${esc(g.color || COLORES[0])};width:20px;height:20px;border-radius:6px"></span><h1>${esc(g.name)}</h1>`)
+      : `<h1>${esc(titulo)}</h1>`}</div>
+    <div class="tabs" role="tablist">${tabs.map(([k, i, l]) => `<button role="tab" class="${S.view === k ? "on" : ""}" data-view="${k}">${ic(i)}${l}${k === "inicio" && nAlert ? `<span class="badge">${nAlert}</span>` : ""}</button>`).join("")}</div>
+    ${["tabla", "tablero", "calendario"].includes(S.view) ? barraHerramientas() : ""}
   </div>
+  <div class="view">${!S.loaded ? `<p class="empty">Cargando…</p>` : vistaActual()}</div>`;
+}
+function cabeceraSimple(t, sub) {
+  return `<div class="top"><div class="crumb"><button class="ib menu" data-a="menu">${ic("menu")} Menú</button><span class="sync" id="sync"></span></div><div class="ttl"><h1>${esc(t)}</h1></div><p class="sub">${esc(sub)}</p></div>`;
+}
+function barraHerramientas() {
+  const ids = [...new Set(tareasDelAlcance().map(t => canon(t.ownerUid) || "-"))];
+  const ops = [["recientes", "Abiertos y realizadas del mes"], ["abiertos", "Solo abiertos"], ["late", "Atrasados"], ["soon", "Por vencer"], ...ESTADOS.map(e => [e.k, "Solo " + e.plural.toLowerCase()]), ["todos", "Todo el historial"]];
+  return `<div class="tools">
+    <input type="search" id="q" placeholder="Buscar…" value="${esc(S.q)}" aria-label="Buscar">
+    ${S.view !== "tablero" ? `<select id="fEstado" aria-label="Filtrar por estado">${ops.map(([k, l]) => `<option value="${k}" ${S.fEstado === k ? "selected" : ""}>${l}</option>`).join("")}</select>` : ""}
+    <select id="fResp" aria-label="Filtrar por responsable"><option value="">Todos los responsables</option>
+      ${ids.map(id => `<option value="${esc(id)}" ${S.fResp === id ? "selected" : ""}>${esc(id === "-" ? "Sin asignar" : nombre(id))}</option>`).join("")}</select>
+    ${S.view === "tabla" ? `<select id="agrupar" aria-label="Agrupar">
+      ${[["estado", "Agrupar por estado"], ["resp", "Agrupar por responsable"], ["grupo", "Agrupar por familia"], ["crit", "Agrupar por criticidad"], ["urgencia", "Agrupar por urgencia"], ["no", "Sin agrupar"]].map(([k, l]) => `<option value="${k}" ${S.agrupar === k ? "selected" : ""}>${l}</option>`).join("")}</select>` : ""}
+    <button class="btn pri" data-a="nueva">${ic("plus")}Nuevo</button>
+  </div>`;
+}
+function vistaActual() {
+  if (!S.tasks.length && !S.spaces.length) return `<div class="empty"><b>Partamos 🚀</b>Crea una familia en el menú (por ejemplo "Mantención" o "Bodega") y luego tu primer pendiente.<br><br><button class="btn pri" data-a="nueva">${ic("plus")}Nuevo pendiente</button></div>`;
+  return { tablero: vistaTablero, calendario: vistaCalendario, estadisticas: vistaEstadisticas, tabla: vistaTabla }[S.view]?.() ?? vistaInicio();
+}
+
+/* ---------- INICIO: panel de control ---------- */
+function filaMini(t) {
+  const a = alerta(t), g = grupo(t.spaceId);
+  return `<div class="row" data-open="${esc(t.id)}" tabindex="0">${avatar(t.ownerUid, 30)}
+    <div class="g"><b>${esc(t.title || "Sin título")}</b><small><span class="crit" style="--c:${crit(t).c};padding:0 7px;font-size:11px">${crit(t).l}</span><span>${esc(primerNombre(t.ownerUid))}</span>${g ? `<span class="spc"><span class="dot" style="background:${esc(g.color)};width:8px;height:8px"></span>${esc(g.name)}</span>` : ""}</small></div>
+    ${t.due || hecho(t) ? `<span class="chipd ${a}">${esc(textoPlazo(t, true) || fmt(t.due))}</span>` : ""}
+    <div class="rs">${seg(t)}</div></div>`;
+}
+function vistaInicio() {
+  const L = tareasDelAlcance();
+  const cuenta = k => L.filter(t => t.status === k).length;
+  const late = ordenar(L.filter(t => alerta(t) === "late"));
+  const soon = ordenar(L.filter(t => alerta(t) === "soon"));
+  const misProx = ordenar(L.filter(t => abierto(t) && (S.scope !== "todos" || esMio(t))).filter(t => !["late", "soon"].includes(alerta(t)))).slice(0, 7);
+  const realMes = L.filter(t => hecho(t) && t.doneAt && t.doneAt.slice(0, 7) === hoy().slice(0, 7)).length;
+  const h = new Date().getHours();
+  const saludo = h < 12 ? "Buenos días" : h < 20 ? "Buenas tardes" : "Buenas noches";
+  const flujo = ESTADOS.map(e => `<button class="fcard" style="--c:${e.c}" data-ir="${e.k}">
+      <span class="ico">${ic(e.ico)}</span><b>${e.k === "realizada" ? realMes : cuenta(e.k)}</b><span>${e.k === "realizada" ? "Realizadas este mes" : e.plural}</span>
+      <small>${e.k === "realizada" ? `${cuenta("realizada")} en total` : e.ayuda}</small></button>`).join("");
+  const avisar = lista => { const correos = [...new Set(lista.map(t => correoDe(t.ownerUid)).filter(Boolean))]; return correos.length ? `<a class="btn sm" style="margin-top:10px" target="_blank" rel="noopener" href="${esc(linkGmail(correos.join(","), "Pendientes que necesitan atención", cuerpoResumen(lista)))}">${ic("mail")}Avisar a los responsables por Gmail</a>` : ""; };
+  const grpTarj = S.scope === "todos" || S.scope === "mios" ? S.spaces.map(s => {
+    const T = L.filter(t => t.spaceId === s.id); if (!T.length) return "";
+    const n = k => T.filter(t => t.status === k).length, tot = T.length;
+    const la = T.filter(t => alerta(t) === "late").length;
+    return `<button class="scard" data-scope="${esc(s.id)}"><span class="h"><span class="dot" style="background:${esc(s.color)}"></span>${esc(s.name)}<small>${Math.round(n("realizada") * 100 / tot)}% realizado</small></span>
+      <span class="stack">${ESTADOS.map(e => n(e.k) ? `<i style="width:${n(e.k) * 100 / tot}%;background:${e.c}"></i>` : "").join("")}</span>
+      <span class="l"><span>${tot - n("realizada")} abiertos</span>${la ? `<span style="color:var(--late);font-weight:700">${la} atrasado${la > 1 ? "s" : ""}</span>` : ""}</span></button>`;
+  }).join("") : "";
+  const ab = L.filter(abierto);
+  const gente = [...new Set(ab.map(t => canon(t.ownerUid)))].map(id => ({ id, ab: ab.filter(t => canon(t.ownerUid) === id).length, la: ab.filter(t => canon(t.ownerUid) === id && alerta(t) === "late").length }))
+    .sort((a, b) => b.la - a.la || b.ab - a.ab);
+  return `
+  <div class="hello"><div><h2>${saludo}, ${esc(S.user.name.split(" ")[0])} 👋</h2><p>${esc(cap(new Date().toLocaleDateString(CONFIG.idioma, { weekday: "long", day: "numeric", month: "long" })))} · ${late.length ? `<b style="color:var(--late)">${late.length} atrasado${late.length > 1 ? "s" : ""}</b>` : "nada atrasado"} · ${soon.length} por vencer</p></div>
+    <button class="btn pri" data-a="nueva">${ic("plus")}Nuevo pendiente</button></div>
+  <div class="flow">${flujo}
+    <button class="fcard late" style="--c:var(--late)" data-ir="late"><span class="ico">${ic("alert")}</span><b>${late.length}</b><span>Atrasados</span><small>pasaron su fecha</small></button></div>
+  <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
+    <section class="pnl"><h3><span class="ic" style="--c:var(--late)">${ic("alert")}</span>Atrasados<span class="n">${late.length}</span></h3>
+      ${late.length ? late.slice(0, 8).map(filaMini).join("") : `<p class="empty" style="padding:16px 0">Nada atrasado. ¡Bien ahí! 👏</p>`}
+      ${late.length > 8 ? `<button class="btn sm" data-ir="late" style="margin-top:8px">Ver los ${late.length}</button>` : ""}${avisar(late)}
+    </section>
+    <section class="pnl"><h3><span class="ic" style="--c:var(--soon)">${ic("clock")}</span>Por vencer<span class="n">${soon.length}</span></h3>
+      ${soon.length ? soon.slice(0, 8).map(filaMini).join("") : `<p class="empty" style="padding:16px 0">Nada vence en los próximos días.</p>`}${avisar(soon)}
+    </section>
+  </div>
+  <section class="pnl"><h3><span class="ic" style="--c:var(--prog)">${ic("calcheck")}</span>${S.scope === "todos" ? "Mis próximos compromisos" : "Próximos compromisos"}<span class="n">${misProx.length}</span></h3>
+    ${misProx.length ? misProx.map(filaMini).join("") : `<p class="empty" style="padding:16px 0">${S.scope === "todos" ? "No tienes otros pendientes asignados." : "No hay otros compromisos abiertos."}</p>`}</section>
+  ${grpTarj ? `<h3 class="secT">${ic("folder")}Avance por familia</h3><div class="spaces">${grpTarj}</div>` : ""}
+  ${gente.length ? `<h3 class="secT">${ic("users")}Carga del equipo</h3><div class="team">${gente.map(p => `<button class="tm" data-persona="${esc(p.id || "-")}">${avatar(p.id, 34)}<span><b>${esc(nombre(p.id))}</b><small>${p.ab} abierto${p.ab > 1 ? "s" : ""}</small>${p.la ? ` <small class="hot">· ${p.la} atrasado${p.la > 1 ? "s" : ""}</small>` : ""}</span></button>`).join("")}</div>` : ""}`;
+}
+
+/* ---------- LISTA ---------- */
+function filaTabla(t) {
+  const a = alerta(t), cl = t.checklist || [], nc = (t.comments || []).filter(c => !c.sys).length;
+  const prog = cl.length ? `${cl.filter(x => x.done).length}/${cl.length}` : "";
+  const conGrp = S.scope === "todos" || S.scope === "mios";
+  return `<tr class="t ${a} ${hecho(t) ? "isdone" : ""}" data-open="${esc(t.id)}" tabindex="0">
+    <td class="c-name"><span class="tname">${esc(t.title || "Sin título")}${prog ? `<small>☑ ${prog}</small>` : ""}${nc ? `<small>💬 ${nc}</small>` : ""}</span>${detalle(t)}</td>
+    <td class="c-x">${btnResp(t)}</td>
+    <td class="c-x">${btnFecha(t)}</td>
+    <td class="c-x">${btnCrit(t)}</td>
+    ${conGrp ? `<td class="c-x">${btnGrupo(t)}</td>` : ""}
+    <td class="c-x" style="text-align:right">${seg(t)}</td>
+  </tr>`;
+}
+function claveGrupo(t) {
+  switch (S.agrupar) {
+    case "resp": return nombre(canon(t.ownerUid));
+    case "grupo": return (grupo(t.spaceId) || {}).name || "Sin familia";
+    case "urgencia": return { late: "Atrasados", soon: "Por vencer", fine: "Al día", none: "Sin fecha", ok: "Realizadas" }[alerta(t)];
+    case "estado": return t.status;
+    case "crit": return "Criticidad " + crit(t).l.toLowerCase();
+    default: return "";
+  }
+}
+function vistaTabla() {
+  const f = ordenar(filtradas());
+  if (!f.length) return `<p class="empty">No hay pendientes con estos filtros.</p>`;
+  const conGrp = S.scope === "todos" || S.scope === "mios";
+  const head = `<thead><tr><th>Tarea y detalle</th><th>Responsable</th><th>Compromiso</th><th>Criticidad</th>${conGrp ? "<th>Familia</th>" : ""}<th style="text-align:right">Estado</th></tr></thead>`;
+  if (S.agrupar === "no") return `<div class="tblw"><table class="tbl">${head}<tbody>${f.map(filaTabla).join("")}</tbody></table></div>`;
+  const g = new Map();
+  if (S.agrupar === "estado") ESTADOS.forEach(e => g.set(e.k, []));
+  if (S.agrupar === "crit") [...CRIT].reverse().forEach(c => g.set("Criticidad " + c.l.toLowerCase(), []));
+  f.forEach(t => { const k = claveGrupo(t); if (!g.has(k)) g.set(k, []); g.get(k).push(t); });
+  const cols = conGrp ? 7 : 6;
+  const titulo = k => S.agrupar === "estado" ? `<span class="st" style="--c:${EST[k].c}">${EST[k].plural}</span>` : `<b>${esc(k)}</b>`;
+  return `<div class="tblw"><table class="tbl">${head}<tbody>${[...g].filter(([, a]) => a.length).map(([k, a]) => `<tr class="gh"><td colspan="${cols}">${titulo(k)}<span class="cnt">${a.length}</span></td></tr>${a.map(filaTabla).join("")}`).join("")}</tbody></table></div>
+    <p class="sub" style="font-size:13px;margin-top:10px">Cambia el estado con los 3 botones de la derecha. Toca el responsable, la fecha, la criticidad o la familia para cambiarlos ahí mismo, y la fila para ver o editar el detalle.</p>`;
+}
+
+/* ---------- TABLERO ---------- */
+function vistaTablero() {
+  const base = tareasDelAlcance().filter(pasaBusqueda);
+  return `<div class="board">${ESTADOS.map(e => {
+    let a = ordenar(base.filter(t => t.status === e.k));
+    const total = a.length;
+    if (e.k === "realizada") a = a.filter(t => !t.doneAt || diasA(t.doneAt) >= -14);
+    return `<div class="col" style="--c:${e.c}" data-drop="${e.k}"><h3>${ic(e.ico)}<div>${e.plural}<small>${e.ayuda}</small></div><span>${total}</span></h3>
+      ${a.map(t => {
+        const al = alerta(t), cl = t.checklist || [];
+        return `<div class="card ${al}" draggable="true" data-drag="${esc(t.id)}" data-open="${esc(t.id)}" tabindex="0">
+          <div class="tname">${esc(t.title || "Sin título")}</div>${detalle(t)}
+          <div class="meta">${btnFecha(t)}${btnCrit(t)}${S.scope === "todos" || S.scope === "mios" ? btnGrupo(t) : ""}</div>
+          ${cl.length ? `<div class="bar" title="Subtareas"><i style="width:${cl.filter(x => x.done).length * 100 / cl.length}%"></i></div>` : ""}
+          <div class="bot"><span style="font-size:12px">${btnResp(t, 22, true)}</span></div>${seg(t)}</div>`;
+      }).join("")}
+      ${e.k === "realizada" && total > a.length ? `<p style="font-size:12px;color:var(--mute);margin:0 4px">+${total - a.length} realizadas hace más de 14 días (ver en Lista)</p>` : ""}
+      ${e.k !== "realizada" ? `<button class="addc" data-a="nueva" data-status="${e.k}">+ Nueva ${e.l.toLowerCase()}</button>` : ""}</div>`;
+  }).join("")}</div><p class="sub" style="font-size:13px">Arrastra las tarjetas entre columnas o usa los 3 botones de estado de cada tarjeta. Toca la fecha, la criticidad, la familia o el responsable para cambiarlos.</p>`;
+}
+
+/* ---------- CALENDARIO ---------- */
+function vistaCalendario() {
+  const m = S.mes, ini = new Date(m.getFullYear(), m.getMonth(), 1);
+  const off = (ini.getDay() + 6) % 7;
+  const start = new Date(ini); start.setDate(1 - off);
+  const tareas = filtradas();
+  const porDia = {}; tareas.forEach(t => { if (t.due) (porDia[t.due] = porDia[t.due] || []).push(t); });
+  let celdas = "";
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(start); d.setDate(start.getDate() + i);
+    const k = ymd(d), lista = ordenar(porDia[k] || []);
+    celdas += `<div class="d ${d.getMonth() !== m.getMonth() ? "out" : ""} ${k === hoy() ? "today" : ""}" data-day="${k}">
+      <span class="num">${d.getDate()}</span>
+      ${lista.slice(0, 3).map(t => `<div class="ev ${alerta(t) === "late" ? "late" : ""}" style="--c:${EST[t.status].c}" data-open="${esc(t.id)}" title="${esc(t.title)} · ${esc(EST[t.status].l)} · ${esc(nombre(t.ownerUid))}">${esc(t.title || "Sin título")}</div>`).join("")}
+      ${lista.length > 3 ? `<span class="more">+${lista.length - 3} más</span>` : ""}</div>`;
+    if (i >= 34 && (i + 1) % 7 === 0 && d.getMonth() !== m.getMonth()) break;
+  }
+  const sinFecha = tareas.filter(t => !t.due && abierto(t)).length;
+  return `<div class="calbar"><h2>${esc(cap(m.toLocaleDateString(CONFIG.idioma, { month: "long", year: "numeric" })))}</h2>
+    <button class="btn" data-a="mes" data-d="-1" aria-label="Mes anterior">‹</button><button class="btn" data-a="mes" data-d="0">Hoy</button><button class="btn" data-a="mes" data-d="1" aria-label="Mes siguiente">›</button>
+    <span class="legend" style="margin:0 0 0 auto">${ESTADOS.map(e => `<span><i style="background:${e.c}"></i>${e.l}</span>`).join("")}<span><i style="background:var(--late)"></i>Atrasado</span></span></div>
+    <div class="calw"><div class="cal">${["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map(d => `<div class="dh">${d}</div>`).join("")}${celdas}</div></div>
+    <p class="sub" style="font-size:13px;margin-top:10px">Haz clic en un día para crear un pendiente con esa fecha.${sinFecha ? ` Hay ${sinFecha} sin fecha que no aparecen aquí.` : ""}</p>`;
+}
+
+/* ---------- ESTADÍSTICAS ---------- */
+function vistaEstadisticas() {
+  const L = tareasDelAlcance();
+  if (!L.length) return `<p class="empty">Aún no hay datos.</p>`;
+  const con = L.filter(t => hecho(t) && t.due && t.doneAt);
+  const pct = con.length ? Math.round(con.filter(t => t.doneAt <= t.due).length * 100 / con.length) : null;
+  const claveResp = t => canon(t.ownerUid) || "-";
+  const filas = (clave, etq, conAvatar) => {
+    const m = new Map(); L.forEach(t => { const k = clave(t); if (!m.has(k)) m.set(k, { l: etq(t), id: k, n: {}, la: 0, tot: 0, cf: 0, at: 0 }); const r = m.get(k); r.n[t.status] = (r.n[t.status] || 0) + 1; r.tot++; if (alerta(t) === "late") r.la++; if (hecho(t) && t.due && t.doneAt) { r.cf++; if (t.doneAt <= t.due) r.at++; } });
+    const R = [...m.values()].sort((a, b) => b.la - a.la || b.tot - a.tot); const max = Math.max(...R.map(r => r.tot));
+    return R.map(r => `<div class="br"><span class="l">${conAvatar ? avatar(r.id === "-" ? "" : r.id, 22) : ""}${esc(r.l)}</span><span class="b" style="width:${r.tot * 100 / max}%">${ESTADOS.map(e => r.n[e.k] ? `<i style="width:${r.n[e.k] * 100 / r.tot}%;background:${e.c}" title="${e.l}: ${r.n[e.k]}"></i>` : "").join("")}</span>
+      <span class="x">${r.tot} en total${r.la ? ` · <b style="color:var(--late)">${r.la} atrasados</b>` : ""}${r.cf ? ` · ${Math.round(r.at * 100 / r.cf)}% a tiempo` : ""}</span></div>`).join("");
+  };
+  const leg = `<div class="legend">${ESTADOS.map(e => `<span><i style="background:${e.c}"></i>${e.l}</span>`).join("")}</div>`;
+  return `<div class="flow" style="margin-top:14px">
+    ${ESTADOS.map(e => `<div class="fcard" style="--c:${e.c}"><span class="ico">${ic(e.ico)}</span><b>${L.filter(t => t.status === e.k).length}</b><span>${e.plural}</span><small>${Math.round(L.filter(t => t.status === e.k).length * 100 / L.length)}% del total</small></div>`).join("")}
+    <div class="fcard" style="--c:var(--real)"><span class="ico">${ic("flag")}</span><b>${pct === null ? "–" : pct + "%"}</b><span>Cumplidos a tiempo</span><small>realizados antes de su fecha</small></div></div>
+  <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
+    <section class="pnl"><h3><span class="ic" style="--c:var(--prog)">${ic("users")}</span>Por responsable</h3>${leg}${filas(claveResp, t => nombre(canon(t.ownerUid)), true)}</section>
+    <section class="pnl"><h3><span class="ic" style="--c:var(--c-alta)">${ic("flag")}</span>Por criticidad</h3>${leg}${filas(t => crit(t).k, t => "Criticidad " + crit(t).l.toLowerCase())}</section>
+    ${S.scope === "todos" || S.scope === "mios" ? `<section class="pnl"><h3><span class="ic" style="--c:var(--pend)">${ic("folder")}</span>Por familia</h3>${leg}${filas(t => t.spaceId || "-", t => (grupo(t.spaceId) || {}).name || "Sin familia")}</section>` : ""}
+  </div>`;
+}
+
+/* ---------- PERSONAS Y GRUPOS ---------- */
+function vistaEquipo() {
+  const gente = personas();
+  const ro0 = !esSuper();
+  const cuenta = id => S.tasks.filter(t => canon(t.ownerUid) === id && abierto(t)).length;
+  const acceso = p => {
+    const ro = ro0;
+    if (!p.usuario || p.activo === false) return ro ? `<span class="tag">Sin acceso</span>` : `<button class="btn sm" data-acc="${esc(p.id)}">${ic("key")}Dar acceso</button>`;
+    const tag = `<span class="tag">@${esc(p.usuario)}</span>`;
+    if (ro) return tag + (p.super ? ` <span class="tag">Super</span>` : "");
+    if (p.dueno) return `<span class="accb">${tag}<span class="tag">Super · dueño</span></span>`;
+    return `<span class="accb">${tag}<button class="btn sm" data-togsup="${esc(p.id)}" title="Dar o quitar permisos de Super">${p.super ? "★ Super" : "☆ Hacer Super"}</button><button class="btn sm" data-acc="${esc(p.id)}">Nueva clave</button><button class="ib danger" data-quitacc="${esc(p.id)}">Quitar acceso</button></span>`;
+  };
+  const filaP = p => { const ro = ro0; return `<tr>
+    <td>${avatar(p.id, 30)}</td>
+    <td class="w"><input data-pedit="${esc(p.id)}" data-campo="name" value="${esc(p.name || "")}" placeholder="Nombre" aria-label="Nombre" ${ro ? "disabled" : ""}></td>
+    <td class="w"><input data-pedit="${esc(p.id)}" data-campo="email" type="email" value="${esc(p.email || "")}" placeholder="correo (para avisos)" aria-label="Correo" ${ro ? "disabled" : ""}></td>
+    <td class="w"><input data-pedit="${esc(p.id)}" data-campo="cargo" value="${esc(p.cargo || "")}" placeholder="Cargo" aria-label="Cargo" ${ro ? "disabled" : ""}></td>
+    <td class="w">${acceso(p)}</td>
+    <td class="num">${cuenta(p.id)} abiertos</td>
+    <td>${!ro && !p.dueno && p.id !== S.user.uid ? `<button class="ib danger" data-borrarp="${esc(p.id)}" aria-label="Eliminar persona">${ic("trash")}</button>` : ""}</td></tr>`; };
+  const filaG = g => `<tr>
+    <td><button class="dotb" style="background:${esc(g.color)}" data-a="colorGrp" data-gid="${esc(g.id)}" aria-label="Cambiar color"></button></td>
+    <td class="w"><input data-gedit="${esc(g.id)}" value="${esc(g.name || "")}" aria-label="Nombre de la familia"></td>
+    <td class="num">${S.tasks.filter(t => t.spaceId === g.id && abierto(t)).length} abiertos · ${S.tasks.filter(t => t.spaceId === g.id).length} en total</td>
+    <td>${ro ? "" : `<button class="ib danger" data-a="borrarGrp" data-gid="${esc(g.id)}">${ic("trash")}<span>Eliminar</span></button>`}</td></tr>`;
+  const ro = !esSuper();
+  return `<div class="eq ${ro ? "ro" : ""}">
+    ${ro ? `<p class="nota">${ic("lock")}Solo un usuario Super puede agregar o editar personas y familias. Tú puedes asignar pendientes a cualquiera de esta lista.</p>` : ""}
+    <section class="pnl"><h3><span class="ic" style="--c:var(--prog)">${ic("users")}</span>Personas del equipo<span class="n">${gente.length}</span></h3>
+      <p class="sub" style="font-size:13px;margin:-4px 0 8px">A cualquiera de esta lista se le pueden asignar pendientes. Para que alguien <b>entre a la app</b>, toca <b>Dar acceso</b>: le creas un usuario y una clave temporal. Si tiene correo, le llegan los avisos diarios.</p>
+      <table class="ptab"><thead><tr><th></th><th>Nombre</th><th>Correo</th><th>Cargo</th><th>Acceso a la app</th><th></th><th></th></tr></thead><tbody>${gente.map(filaP).join("")}</tbody></table>
+      ${ro ? "" : `<form class="addrow" data-f="persona"><input id="npNombre" placeholder="Nombre" required maxlength="60"><input id="npCorreo" type="email" placeholder="Correo (opcional)" maxlength="100"><input id="npCargo" placeholder="Cargo (opcional)" maxlength="50"><button class="btn pri">${ic("plus")}Agregar persona</button></form>`}
+    </section>
+    <section class="pnl"><h3><span class="ic" style="--c:var(--pend)">${ic("folder")}</span>Familias<span class="n">${S.spaces.length}</span></h3>
+      <table class="ptab"><tbody>${S.spaces.map(filaG).join("") || `<tr><td colspan="4" class="num">Todavía no hay familias.</td></tr>`}</tbody></table>
+      ${ro ? "" : `<form class="addrow" data-f="grupoEq"><input id="ngNombre" placeholder="Nombre de la familia" required maxlength="50"><button class="btn pri">${ic("plus")}Agregar familia</button></form>`}
+    </section>
+  </div>`;
+}
+
+/* =========================================================================
+   Panel del pendiente
+   ========================================================================= */
+function pintarPanel() {
+  const box = $("#panelBox"); if (!box) return;
+  const t = S.abierto && S.tasks.find(x => x.id === S.abierto);
+  if (!t) { box.innerHTML = ""; return; }
+  const a = alerta(t), i = idx(t.status), n = siguiente(t), p = anterior(t);
+  const correo = correoDe(t.ownerUid);
+  box.innerHTML = `<div class="shade" data-a="cerrar"></div>
+  <aside class="panel" role="dialog" aria-label="Pendiente" data-id="${esc(t.id)}">
+    <div class="pbar">
+      <button class="ib" data-a="cerrar">${ic("x")}Cerrar</button><span class="sp"></span>
+      ${correo ? `<a class="ib" href="${esc(linkGmail(correo, "Pendiente: " + (t.title || ""), cuerpoRecordatorio(t)))}" target="_blank" rel="noopener">${ic("mail")}Gmail</a>` : ""}
+      ${t.due ? `<a class="ib" href="${esc(linkCalendar(t))}" target="_blank" rel="noopener">${ic("cal")}Calendar</a>` : ""}
+      ${esSuper() ? `<button class="ib danger" data-a="borrarTarea">${ic("trash")}<span>Eliminar</span></button>` : ""}
+    </div>
+    <textarea class="ptitle" id="pTitulo" rows="1" placeholder="¿Qué hay que hacer?" maxlength="200">${esc(t.title || "")}</textarea>
+    <div class="stepper">${ESTADOS.map((e, j) => `<button class="step ${j < i ? "done" : j === i ? "cur" : ""}" style="--c:${e.c}" data-set="${e.k}"><span class="b">${j < i ? ic("check") : ic(e.ico)}</span>${e.l}</button>`).join("")}</div>
+    <div class="next">${n ? `<button class="go" style="--c:${n.c}" data-avanzar="${esc(t.id)}">${ic(n.ico)}${esc(n.accion)}</button>` : `<div class="go" style="--c:var(--real);cursor:default">${ic("check")}Realizada${t.doneAt ? " el " + esc(fmt(t.doneAt)) : ""}</div>`}
+      ${p ? `<button class="btn back" data-set="${p.k}">${ic("back")}Volver a ${p.l.toLowerCase()}</button>` : ""}</div>
+    <div class="props">
+      <label>${ic("user")}Responsable</label><div style="padding:4px 8px">${btnResp(t, 24)}</div>
+      <label>${ic("cal")}Fecha compromiso</label><div style="padding:4px 8px">${btnFecha(t)}</div>
+      <label>${ic("folder")}Familia</label><div style="padding:4px 8px">${btnGrupo(t)}</div>
+      <label for="pAviso">${ic("bell")}Avisar días antes</label><input type="number" id="pAviso" min="0" max="60" value="${esc(Number.isFinite(+t.alertDays) ? t.alertDays : CONFIG.diasAvisoPorDefecto)}">
+      <label>${ic("flag")}Criticidad</label><div style="padding:4px 8px">${segCrit(t)}</div>
+      <label>${ic("edit")}Asignado por</label><span style="padding:8px;display:flex;gap:8px;align-items:center">${avatar(t.createdBy, 22)}${esc(nombre(t.createdBy))}</span>
+    </div>
+    <div class="ph">NOTAS</div>
+    <textarea class="desc" id="pDesc" placeholder="Detalles, acuerdos, links…">${esc(t.desc || "")}</textarea>
+    <div class="ph"><span>SUBTAREAS ${(t.checklist || []).length ? `${(t.checklist || []).filter(x => x.done).length}/${(t.checklist || []).length}` : ""}</span></div>
+    <div class="clw">${(t.checklist || []).map(c => `<div class="cl ${c.done ? "ok" : ""}"><input type="checkbox" data-clchk="${esc(c.id)}" ${c.done ? "checked" : ""} aria-label="Hecha"><input type="text" id="cl-${esc(c.id)}" data-cltxt="${esc(c.id)}" value="${esc(c.text)}" maxlength="200"><button class="ib x" data-cldel="${esc(c.id)}" aria-label="Quitar">${ic("x")}</button></div>`).join("")}
+      <form data-f="sub" class="cl"><span style="width:18px;text-align:center;color:var(--mute)">+</span><input type="text" id="nuevaSub" placeholder="Agregar subtarea y Enter" maxlength="200"></form></div>
+    <div class="ph">COMENTARIOS E HISTORIAL</div>
+    ${(t.comments || []).map(c => `<div class="cm ${c.sys ? "sys" : ""}">${avatar(c.by, 28)}<div><b>${esc(nombre(c.by))}</b> <small>${esc(fmtHora(c.at))}</small><p>${c.sys ? "Cambió " : ""}${esc(c.text)}</p></div></div>`).join("") || `<p class="sub" style="font-size:14px">Sin comentarios todavía.</p>`}
+    <form class="cmf" data-f="comentario"><textarea id="nuevoCom" placeholder="Escribe un avance…" maxlength="2000"></textarea><button class="btn pri">Enviar</button></form>
+    <p class="pfoot">Creado por ${esc(nombre(t.createdBy))}${t.createdAt ? " el " + esc(fmtHora(t.createdAt)) : ""}${t.updatedAt ? ` · última edición ${esc(fmtHora(t.updatedAt))}${t.updatedBy ? " por " + esc(nombre(t.updatedBy)) : ""}` : ""}</p>
+  </aside>`;
+  autoAlto($("#pTitulo")); autoAlto($("#pDesc"));
+}
+function autoAlto(el) { if (!el) return; el.style.height = "auto"; el.style.height = el.scrollHeight + "px"; }
+
+/* =========================================================================
+   Menús flotantes: estado, responsable, familia, criticidad, fecha
+   ========================================================================= */
+function posicionar(d, btn) {
+  const r = btn.getBoundingClientRect(), w = d.offsetWidth, h = d.offsetHeight;
+  d.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left)) + "px";
+  d.style.top = Math.max(8, r.bottom + h + 8 > innerHeight ? r.top - h - 6 : r.bottom + 6) + "px";
+}
+function abrirMenu(btn, tipo, t) {
+  cerrarPop();
+  const d = document.createElement("div"); d.className = "pop"; d.id = "pop"; d.dataset.tid = t.id; d.dataset.tipo = tipo;
+  if (tipo === "estado") {
+    d.innerHTML = ESTADOS.map(e => `<button style="--c:${e.c}" class="${t.status === e.k ? "on" : ""}" data-set="${e.k}"><i></i>${e.l}</button>`).join("");
+  } else if (tipo === "resp") {
+    d.innerHTML = `<input class="pq" id="popq" placeholder="Buscar persona…" autocomplete="off"><div class="lst" id="poplst"></div>${esSuper() ? `<div class="sep"></div><button class="add" data-pnew="1">${ic("plus")}Agregar persona nueva</button>` : ""}`;
+  } else if (tipo === "grupo") {
+    d.innerHTML = `<div class="lst">${S.spaces.map(g => `<button class="${t.spaceId === g.id ? "on" : ""}" data-pgrupo="${esc(g.id)}"><span class="dot" style="background:${esc(g.color)}"></span>${esc(g.name)}</button>`).join("")}
+      <button class="${t.spaceId ? "" : "on"}" data-pgrupo="">${ic("x")}Sin familia</button></div>${esSuper() ? `<div class="sep"></div><button class="add" data-gnew="1">${ic("plus")}Crear familia nueva</button>` : ""}`;
+  } else if (tipo === "crit") {
+    d.innerHTML = CRIT.slice().reverse().map(c => `<button class="${crit(t).k === c.k ? "on" : ""}" style="--c:${c.c}" data-pcrit="${c.k}"><i></i>${c.l}</button>`).join("");
+  } else if (tipo === "fecha") {
+    const rap = [["Hoy", 0], ["Mañana", 1], ["En 3 días", 3], ["En 1 semana", 7], ["En 2 semanas", 14]];
+    d.innerHTML = `<form data-f="popfecha"><b>Fecha de compromiso</b><input type="date" id="popdate" value="${esc(t.due || "")}">
+      <div class="fila"><button type="button" class="btn sm" data-pfecha="">Quitar fecha</button><button class="btn sm pri">Guardar</button></div></form><div class="sep"></div>
+      ${rap.map(([l, n]) => { const x = new Date(); x.setDate(x.getDate() + n); return `<button data-pfecha="${ymd(x)}">${l}<small>${esc(fmt(ymd(x)))}</small></button>`; }).join("")}`;
+  }
+  document.body.append(d);
+  if (tipo === "resp") { pintarListaResp(t, ""); $("#popq").focus(); }
+  posicionar(d, btn);
+}
+function pintarListaResp(t, q) {
+  const l = $("#poplst"); if (!l) return;
+  const ql = q.trim().toLowerCase();
+  const gente = personas().filter(p => !ql || `${p.name} ${p.email} ${p.cargo || ""}`.toLowerCase().includes(ql));
+  l.innerHTML = gente.map(p => `<button class="${canon(t.ownerUid) === p.id ? "on" : ""}" data-presp="${esc(p.id)}">${avatar(p.id, 24)}<span>${esc(p.name || p.email)}${p.id === S.user.uid ? " (yo)" : ""}</span><small>${esc(p.cargo || "")}</small></button>`).join("")
+    + (ql ? "" : `<button data-presp="" class="${t.ownerUid ? "" : "on"}">${ic("x")}Sin asignar</button>`)
+    + (ql && !gente.length ? `<p style="padding:8px;margin:0;color:var(--mute);font-size:13px">${esSuper() ? "Nadie con ese nombre. Agrégalo abajo." : "Nadie con ese nombre. Pídele a un Super que lo agregue."}</p>` : "");
+}
+function abrirFormNuevo(tipo, t, anchor, nombreInicial) {
+  cerrarPop();
+  const d = document.createElement("div"); d.className = "pop"; d.id = "pop"; d.dataset.tid = t ? t.id : "";
+  d.innerHTML = tipo === "persona"
+    ? `<form data-f="popPersona"><b>Nueva persona</b><input id="ppNombre" placeholder="Nombre y apellido" value="${esc(nombreInicial || "")}" maxlength="60" required><input id="ppCorreo" type="email" placeholder="Correo (opcional, para avisos)" maxlength="100"><input id="ppCargo" placeholder="Cargo (opcional)" maxlength="50"><div class="fila"><button type="button" class="btn sm" data-a="cerrarPop">Cancelar</button><button class="btn sm pri">Agregar${t ? " y asignar" : ""}</button></div></form>`
+    : `<form data-f="popGrupo"><b>Nueva familia</b><input id="pgNombre" placeholder="Ej: Mantención, Obra CC-146…" maxlength="50" required><div class="fila"><button type="button" class="btn sm" data-a="cerrarPop">Cancelar</button><button class="btn sm pri">Crear${t ? " y mover" : ""}</button></div></form>`;
+  document.body.append(d); posicionar(d, anchor);
+  d.querySelector("input").focus();
+}
+function cerrarPop() { const p = $("#pop"); if (p) p.remove(); }
+function sugerirUsuario(p) {
+  const base = String(p.name || p.email || "usuario").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  let u = (base[0] || "usuario") + (base[1] ? "." + base[1] : ""); let n = 2, x = u;
+  while (S.people.some(o => o.id !== p.id && o.usuario === x)) x = u + n++;
+  return x.slice(0, 30);
+}
+const claveAzar = () => { const a = "abcdefghjkmnpqrstuvwxyz", d = "23456789"; let s = ""; for (let i = 0; i < 5; i++) s += a[Math.floor(Math.random() * a.length)]; for (let i = 0; i < 3; i++) s += d[Math.floor(Math.random() * d.length)]; return s[0].toUpperCase() + s.slice(1); };
+function abrirFormAcceso(btn, p) {
+  cerrarPop();
+  const d = document.createElement("div"); d.className = "pop"; d.id = "pop"; d.dataset.pid = p.id;
+  d.innerHTML = `<form data-f="acceso"><b>${p.usuario ? "Nueva clave temporal" : "Dar acceso a la app"}</b>
+    <span style="font-size:13px;color:var(--mute)">${esc(p.name || "")}</span>
+    <label style="font-size:13px;font-weight:600">Usuario<input id="acUser" value="${esc(p.usuario || sugerirUsuario(p))}" ${p.usuario ? "readonly" : ""} autocapitalize="none" spellcheck="false"></label>
+    <label style="font-size:13px;font-weight:600">Clave temporal<input id="acPass" value="${claveAzar()}"></label>
+    <span style="font-size:12px;color:var(--mute)">La persona la cambia por una suya al entrar la primera vez.</span>
+    <p class="lgerr" id="acErr" hidden></p>
+    <div class="fila"><button type="button" class="btn sm" data-a="cerrarPop">Cancelar</button><button class="btn sm pri">Guardar</button></div></form>`;
+  document.body.append(d); posicionar(d, btn); $("#acPass").focus();
+}
+function mostrarCredenciales(p, clave) {
+  const d = $("#pop"); if (!d) return;
+  const texto = `Hola ${String(p.name || "").split(" ")[0]}, ya tienes acceso a ${CONFIG.appNombre}.\n\nEntra aquí: ${urlApp()}\nUsuario: ${p.usuario}\nClave temporal: ${clave}\n\nAl entrar te pedirá crear tu propia clave.`;
+  d.innerHTML = `<div style="display:grid;gap:10px;padding:6px;max-width:300px"><b>Acceso listo ✅</b>
+    <div class="cred">Usuario: <b>${esc(p.usuario)}</b><br>Clave temporal: <b>${esc(clave)}</b></div>
+    <span style="font-size:13px;color:var(--mute)">Envíaselos a ${esc(String(p.name || "").split(" ")[0])}. Al entrar le pedirá crear su clave.</span>
+    <div class="fila" style="flex-wrap:wrap"><button class="btn sm" id="acCopy">Copiar mensaje</button>${p.email ? `<a class="btn sm" target="_blank" rel="noopener" href="${esc(linkGmail(p.email, "Tu acceso a " + CONFIG.appNombre, texto))}">${ic("mail")}Gmail</a>` : ""}<button class="btn sm pri" data-a="cerrarPop">Listo</button></div></div>`;
+  $("#acCopy").onclick = () => { navigator.clipboard && navigator.clipboard.writeText(texto).then(() => toast("Mensaje copiado")).catch(() => toast("No se pudo copiar")); };
+}
+
+/* =========================================================================
+   Gmail y Google Calendar
+   ========================================================================= */
+const linkGmail = (to, asunto, cuerpo) => `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
+function cuerpoRecordatorio(t, nuevo) {
+  return `Hola ${primerNombre(t.ownerUid)},\n\n${nuevo ? "Te asigné" : "Te recuerdo"} el pendiente "${t.title || "Sin título"}" (${EST[t.status].l})${t.due ? `, con fecha de compromiso ${fmt(t.due)}` : ""}.${nuevo ? "" : " " + textoPlazo(t) + "."}\n${t.desc ? "\nDetalle: " + t.desc + "\n" : ""}\nPuedes verlo en: ${urlApp()}\n\nSaludos,\n${S.user.name}`;
+}
+function cuerpoResumen(lista) {
+  return `Hola equipo,\n\nEstos pendientes necesitan atención (${fmt(hoy())}):\n\n${lista.map(t => `- ${t.title || "Sin título"} · ${nombre(t.ownerUid)} · ${textoPlazo(t)}`).join("\n")}\n\nPor favor actualícenlos en: ${urlApp()}\n\nSaludos,\n${S.user.name}`;
+}
+function linkCalendar(t) {
+  const d = fecha(t.due), d2 = new Date(d); d2.setDate(d.getDate() + 1);
+  const f = x => ymd(x).replace(/-/g, "");
+  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(t.title || "Pendiente")}&dates=${f(d)}/${f(d2)}&details=${encodeURIComponent((t.desc || "") + "\n\n" + urlApp())}`;
+}
+
+/* =========================================================================
+   Acciones
+   ========================================================================= */
+async function crearTarea(extra = {}) {
+  const id = api.nuevoId("tasks");
+  const t = {
+    title: "", desc: "", spaceId: grupo(S.scope) ? S.scope : "", status: "pendiente", priority: "media",
+    ownerUid: S.scope === "mios" ? S.user.uid : "", due: "", alertDays: CONFIG.diasAvisoPorDefecto,
+    checklist: [], comments: [], createdBy: S.user.uid, createdAt: Date.now(), updatedAt: Date.now(), updatedBy: S.user.uid, doneAt: "", ...extra
+  };
+  S.tasks.push({ ...t, id }); S.abierto = id; render();
+  setTimeout(() => { const el = $("#pTitulo"); if (el) el.focus(); }, 30);
+  try { await api.guardar("tasks", id, t); } catch (e) { toast(mensajeError(e), "var(--late)"); }
+}
+function exportar() {
+  const cols = ["Tarea", "Familia", "Responsable", "Correo", "Estado", "Criticidad", "Fecha compromiso", "Situación", "Realizada el", "Asignado por", "Subtareas", "Notas", "Creado"];
+  const q = v => `"${String(v ?? "").replace(/"/g, '""').replace(/\r?\n/g, " ")}"`;
+  const filas = ordenar([...S.tasks]).map(t => [t.title, (grupo(t.spaceId) || {}).name || "", nombre(t.ownerUid), correoDe(t.ownerUid), EST[t.status].l, PRIOR[t.priority] || "Media", t.due || "", { late: "Atrasado", soon: "Por vencer", fine: "Al día", none: "Sin fecha", ok: "Realizada" }[alerta(t)], t.doneAt || "", nombre(t.createdBy), (t.checklist || []).map(c => (c.done ? "[x] " : "[ ] ") + c.text).join(" | "), t.desc || "", t.createdAt ? new Date(t.createdAt).toLocaleDateString(CONFIG.idioma) : ""]);
+  const csv = "﻿" + [cols, ...filas].map(r => r.map(q).join(";")).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  a.download = "pendientes-" + hoy() + ".csv"; document.body.append(a); a.click(); a.remove();
+  toast("Descargado. Ábrelo con Excel.");
+}
+function avisoNavegador() {
+  if (!("Notification" in window) || Notification.permission !== "granted" || !S.user) return;
+  const k = "pendientes-aviso-" + hoy(); try { if (localStorage.getItem(k)) return; localStorage.setItem(k, "1"); } catch (e) { return; }
+  const late = S.tasks.filter(t => esMio(t) && alerta(t) === "late").length, soon = S.tasks.filter(t => esMio(t) && alerta(t) === "soon").length;
+  if (late || soon) new Notification(CONFIG.appNombre, { body: `Tienes ${late} atrasado${late === 1 ? "" : "s"} y ${soon} por vencer.` });
+}
+function confirmar(el, texto) { if (el.dataset.ok === "1") return true; el.dataset.ok = "1"; const s = el.querySelector("span") || el; s.textContent = texto; return false; }
+
+/* ---------- eventos ---------- */
+document.addEventListener("click", async e => {
+  const pop = $("#pop");
+  if (pop && !e.target.closest("#pop") && !e.target.closest("[data-menu]")) cerrarPop();
+  const el = e.target.closest("[data-a],[data-scope],[data-view],[data-open],[data-quitar],[data-cldel],[data-day],[data-avanzar],[data-menu],[data-set],[data-ir],[data-persona],[data-presp],[data-pgrupo],[data-pfecha],[data-pnew],[data-gnew],[data-borrarp],[data-setcrit],[data-pcrit],[data-togsuper],[data-acc],[data-togsup],[data-quitacc]");
+  if (!el) return;
+  const d = el.dataset;
+  const tPop = pop && el.closest("#pop") ? S.tasks.find(x => x.id === pop.dataset.tid) : null;
+  if (d.menu) { e.stopPropagation(); const t = S.tasks.find(x => x.id === d.tid); if (t) abrirMenu(el, d.menu, t); return; }
+  if (d.set !== undefined) { e.stopPropagation(); const t = tPop || (d.tid && S.tasks.find(x => x.id === d.tid)) || S.tasks.find(x => x.id === S.abierto); if (t) cambiarEstado(t, d.set); return; }
+  if (d.presp !== undefined) { if (tPop) asignar(tPop, d.presp); return; }
+  if (d.acc) { e.stopPropagation(); const p = S.people.find(x => x.id === d.acc); if (p) abrirFormAcceso(el, p); return; }
+  if (d.togsup) { const p = S.people.find(x => x.id === d.togsup); if (!p) return; try { const r = await api.usuario(p.id, { super: !p.super }); Object.assign(p, r); render(); toast(r.super ? `${p.name} ahora es Super` : `${p.name} ya no es Super`); } catch (err) { toast(mensajeError(err), "var(--late)"); } return; }
+  if (d.quitacc) { if (!confirmar(el, "¿Seguro? Toca de nuevo")) return; const p = S.people.find(x => x.id === d.quitacc); if (!p) return; try { const r = await api.usuario(p.id, { activo: false }); Object.assign(p, r); render(); toast(`${p.name} ya no puede entrar`); } catch (err) { toast(mensajeError(err), "var(--late)"); } return; }
+  if (d.pcrit) { if (tPop) cambiarCrit(tPop, d.pcrit); return; }
+  if (d.setcrit) { e.stopPropagation(); const t = S.tasks.find(x => x.id === d.tid); if (t) cambiarCrit(t, d.setcrit); return; }
+  if (d.togsuper) { const v = d.togsuper, sup = S.supers.includes(v) ? S.supers.filter(x => x !== v) : [...S.supers, v]; await api.guardarAcceso({ supers: sup }).then(() => toast(sup.includes(v) ? v + " ahora es Super" : v + " ya no es Super")).catch(err => toast(mensajeError(err))); return; }
+  if (d.pgrupo !== undefined) { if (tPop) moverGrupo(tPop, d.pgrupo); return; }
+  if (d.pfecha !== undefined) { if (tPop) cambiarFecha(tPop, d.pfecha); return; }
+  if (d.pnew) { abrirFormNuevo("persona", tPop, $(`[data-menu][data-tid="${CSS.escape(pop.dataset.tid)}"]`) || el, ($("#popq") || {}).value); return; }
+  if (d.gnew) { abrirFormNuevo("grupo", tPop, $(`[data-menu][data-tid="${CSS.escape(pop.dataset.tid)}"]`) || el); return; }
+  if (d.avanzar) { e.stopPropagation(); const t = S.tasks.find(x => x.id === d.avanzar), n = t && siguiente(t); if (n) cambiarEstado(t, n.k); return; }
+  if (d.ir) { S.view = "tabla"; S.fEstado = d.ir; if (d.ir === "late") S.agrupar = "resp"; guardarUI(); render(); return; }
+  if (d.persona) { S.view = "tabla"; S.fResp = d.persona; S.fEstado = "abiertos"; guardarUI(); render(); return; }
+  if (d.scope) { S.scope = d.scope; S.menu = false; S.fResp = ""; guardarUI(); render(); $(".main").scrollTop = 0; return; }
+  if (d.view) { S.view = d.view; guardarUI(); render(); return; }
+  if (d.borrarp) { if (confirmar(el, "¿Seguro?")) borrarPersona(d.borrarp); else el.innerHTML = "<span>¿Seguro? Toca de nuevo</span>"; return; }
+  if (d.open && !e.target.closest("a")) { S.abierto = d.open; render(); return; }
+  if (d.quitar) { await api.guardarAcceso({ emails: S.members.filter(x => x !== d.quitar), supers: S.supers.filter(x => x !== d.quitar) }).catch(err => toast(mensajeError(err))); return; }
+  if (d.cldel) { const t = S.tasks.find(x => x.id === S.abierto); parchar(t.id, { checklist: (t.checklist || []).filter(c => c.id !== d.cldel) }, true); pintarPanel(); return; }
+  if (d.day && !e.target.closest(".ev")) { crearTarea({ due: d.day, status: diasA(d.day) > 0 ? "programada" : "pendiente" }); return; }
+  switch (d.a) {
+    case "login": try { await api.login(); } catch (err) { toast(mensajeError(err), "var(--late)"); } break;
+    case "miClave": S.cambiarClave = true; S.menu = false; render(); break;
+    case "cancelClave": S.cambiarClave = false; render(); break;
+    case "logout": S.denied = false; await api.logout(); break;
+    case "menu": S.menu = !S.menu; $("#side").classList.toggle("open", S.menu); break;
+    case "nueva": crearTarea(d.status ? { status: d.status } : {}); break;
+    case "cerrar": S.abierto = null; cerrarPop(); render(); break;
+    case "cerrarPop": cerrarPop(); break;
+    case "nuevoGrupo": S.nuevoGrupo = true; pintarSide(); break;
+    case "exportar": exportar(); break;
+    case "modo": ponerModo(modoActual() === "oscuro" ? "claro" : "oscuro"); pintarSide(); break;
+    case "notif": Notification.requestPermission().then(() => { pintarSide(); avisoNavegador(); }); break;
+    case "mes": { const n = +d.d; S.mes = n === 0 ? new Date(new Date().getFullYear(), new Date().getMonth(), 1) : new Date(S.mes.getFullYear(), S.mes.getMonth() + n, 1); pintarMain(); break; }
+    case "colorGrp": { const g = grupo(d.gid); if (!g || !esSuper()) break; const c = COLORES[(COLORES.indexOf(g.color) + 1) % COLORES.length]; g.color = c; api.guardar("spaces", g.id, { color: c }).catch(err => toast(mensajeError(err))); render(); break; }
+    case "borrarGrp": {
+      const g = grupo(d.gid); if (!g || !esSuper()) break; const n = S.tasks.filter(t => t.spaceId === g.id).length;
+      if (!confirmar(el, n ? `¿Eliminar? ${n} pendiente${n > 1 ? "s quedarán" : " quedará"} sin familia` : "¿Seguro? Toca de nuevo")) break;
+      borrarGrupo(g.id); break;
+    }
+    case "borrarTarea": {
+      if (!esSuper()) { toast("Solo un usuario Super puede borrar pendientes."); break; }
+      if (!confirmar(el, "¿Seguro? Toca de nuevo")) break;
+      const id = S.abierto; S.abierto = null; delete cola[id]; clearTimeout(timers[id]);
+      S.tasks = S.tasks.filter(x => x.id !== id); render(); toast("Pendiente eliminado");
+      api.borrar("tasks", id).catch(err => toast(mensajeError(err))); break;
+    }
+  }
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { if ($("#pop")) { cerrarPop(); return; } if (S.abierto) { S.abierto = null; render(); } }
+  if (e.key === "Enter" && e.target.matches && e.target.matches("[data-open]")) { S.abierto = e.target.dataset.open; render(); }
+  if (e.key === "Enter" && e.target.id === "popq") { e.preventDefault(); const b = $("#poplst button"); if (b) b.click(); else { const n = $("#pop [data-pnew]"); if (n) n.click(); } }
+});
+document.addEventListener("input", e => {
+  const el = e.target, t = S.abierto && S.tasks.find(x => x.id === S.abierto);
+  if (el.id === "q") { S.q = el.value; const p = el.selectionStart; pintarMain(); const n = $("#q"); n.focus(); n.setSelectionRange(p, p); return; }
+  if (el.id === "popq") { const tp = S.tasks.find(x => x.id === $("#pop").dataset.tid); if (tp) pintarListaResp(tp, el.value); return; }
+  if (!t) return;
+  if (el.id === "pTitulo") { autoAlto(el); parchar(t.id, { title: el.value.replace(/\n/g, " ") }); pintarMain(); }
+  else if (el.id === "pDesc") { autoAlto(el); parchar(t.id, { desc: el.value }); pintarMain(); }
+  else if (el.dataset.cltxt) parchar(t.id, { checklist: (t.checklist || []).map(c => c.id === el.dataset.cltxt ? { ...c, text: el.value } : c) });
+});
+document.addEventListener("change", e => {
+  const el = e.target, t = S.abierto && S.tasks.find(x => x.id === S.abierto);
+  if (el.id === "fEstado") { S.fEstado = el.value; pintarMain(); return; }
+  if (el.id === "fResp") { S.fResp = el.value; pintarMain(); return; }
+  if (el.id === "agrupar") { S.agrupar = el.value; guardarUI(); pintarMain(); return; }
+  if (el.id === "grpNombre" || el.dataset.gedit) {
+    const g = grupo(el.dataset.gedit || S.scope); if (!g || !esSuper()) return; const v = el.value.trim() || "Sin nombre";
+    g.name = v; api.guardar("spaces", g.id, { name: v }).catch(err => toast(mensajeError(err))); pintarSide(); toast("Familia actualizada"); return;
+  }
+  if (el.dataset.pedit) {
+    const p = S.people.find(x => x.id === el.dataset.pedit); if (!p || !esSuper()) return;
+    let v = el.value.trim(); if (el.dataset.campo === "email") { v = v.toLowerCase(); if (v && !correoOk(v)) { toast("Correo no válido", "var(--late)"); return; } }
+    if (el.dataset.campo === "name" && !v) { el.value = p.name; return; }
+    p[el.dataset.campo] = v; api.guardar("people", p.id, { [el.dataset.campo]: v }).catch(err => toast(mensajeError(err))); toast("Persona actualizada"); return;
+  }
+  if (!t) return;
+  if (el.id === "pPrior") { parchar(t.id, { priority: el.value }, true); pintarMain(); return; }
+  if (el.id === "pAviso") { parchar(t.id, { alertDays: Math.max(0, Math.min(60, parseInt(el.value, 10) || 0)) }, true); pintarMain(); return; }
+  if (el.dataset.clchk) { parchar(t.id, { checklist: (t.checklist || []).map(c => c.id === el.dataset.clchk ? { ...c, done: el.checked } : c) }, true); pintarPanel(); }
+});
+document.addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = e.target.dataset.f, t = S.abierto && S.tasks.find(x => x.id === S.abierto);
+  const pop = $("#pop"), tPop = pop ? S.tasks.find(x => x.id === pop.dataset.tid) : null;
+  if (f === "grupo") {
+    const v = $("#nuevoGrp").value.trim(); S.nuevoGrupo = false;
+    if (v) { S.scope = crearGrupo(v); S.view = "inicio"; render(); } else pintarSide();
+  }
+  if (f === "grupoEq") { const v = $("#ngNombre").value.trim(); if (v) { crearGrupo(v); render(); toast("Familia creada: " + v); } }
+  if (f === "persona") {
+    const n = $("#npNombre").value.trim(), c = $("#npCorreo").value.trim();
+    if (!n) return; if (c && !correoOk(c)) { toast("Correo no válido", "var(--late)"); return; }
+    await crearPersona(n, c, $("#npCargo").value); render(); toast("Persona agregada: " + n);
+  }
+  if (f === "popPersona") {
+    const n = $("#ppNombre").value.trim(), c = $("#ppCorreo").value.trim();
+    if (!n) return; if (c && !correoOk(c)) { toast("Correo no válido", "var(--late)"); return; }
+    const id = await crearPersona(n, c, $("#ppCargo").value);
+    if (tPop) asignar(tPop, id); else { cerrarPop(); render(); }
+  }
+  if (f === "popGrupo") {
+    const v = $("#pgNombre").value.trim(); if (!v) return;
+    const id = crearGrupo(v); if (tPop) moverGrupo(tPop, id); else { cerrarPop(); render(); }
+  }
+  if (f === "popfecha" && tPop) cambiarFecha(tPop, $("#popdate").value);
+  if (f === "login") {
+    const u = $("#lgUser").value.trim(), c = $("#lgPass").value, b = $("#lgBtn"), er = $("#lgErr");
+    b.disabled = true; b.textContent = "Entrando…"; er.hidden = true;
+    try { await api.login(u, c); }
+    catch (err) { er.textContent = err.message; er.hidden = false; b.disabled = false; b.textContent = "Entrar"; }
+    return;
+  }
+  if (f === "clave") {
+    const a = $("#ccActual").value, n = $("#ccNueva").value, n2 = $("#ccNueva2").value, er = $("#lgErr");
+    if (n.length < 6) { er.textContent = "La clave nueva debe tener al menos 6 caracteres."; er.hidden = false; return; }
+    if (n !== n2) { er.textContent = "Las claves nuevas no coinciden."; er.hidden = false; return; }
+    try { await api.cambiarClave(a, n); S.user.debeCambiar = false; S.cambiarClave = false; document.activeElement.blur(); render(); toast("Clave guardada", "var(--real)"); }
+    catch (err) { er.textContent = err.message; er.hidden = false; }
+    return;
+  }
+  if (f === "acceso") {
+    const pop = $("#pop"), p = S.people.find(x => x.id === pop.dataset.pid); if (!p) return;
+    const u = $("#acUser").value.trim().toLowerCase(), c = $("#acPass").value.trim(), er = $("#acErr");
+    try { const r = await api.usuario(p.id, { usuario: u, clave: c }); Object.assign(p, r, { usuario: u, activo: true }); mostrarCredenciales(p, c); pintarMain(); }
+    catch (err) { er.textContent = err.message; er.hidden = false; }
+    return;
+  }
+  if (f === "miembro") {
+    const v = $("#nuevoMiembro").value.trim().toLowerCase();
+    if (!correoOk(v)) { toast("Escribe un correo válido."); return; }
+    if (S.members.includes(v)) { toast("Ese correo ya está."); return; }
+    await api.guardarAcceso({ emails: [...S.members, v] }).then(() => toast("Acceso dado a " + v)).catch(err => toast(mensajeError(err)));
+  }
+  if (f === "sub" && t) {
+    const v = $("#nuevaSub").value.trim(); if (!v) return;
+    parchar(t.id, { checklist: [...(t.checklist || []), { id: uidCorto(), text: v, done: false }] }, true);
+    pintarPanel(); $("#nuevaSub").focus();
+  }
+  if (f === "comentario" && t) {
+    const v = $("#nuevoCom").value.trim(); if (!v) return;
+    parchar(t.id, { comments: [...(t.comments || []), { by: S.user.uid, at: Date.now(), text: v }] }, true);
+    pintarPanel();
+  }
+});
+document.addEventListener("focusout", e => {
+  if (e.target.id === "nuevoGrp" && !e.target.value.trim()) setTimeout(() => { S.nuevoGrupo = false; pintarSide(); }, 150);
+});
+addEventListener("scroll", e => { if (!(e.target.closest && e.target.closest("#pop"))) cerrarPop(); }, true);
+addEventListener("resize", cerrarPop);
+/* arrastrar en el tablero */
+document.addEventListener("dragstart", e => { const c = e.target.closest && e.target.closest("[data-drag]"); if (c) e.dataTransfer.setData("text/plain", c.dataset.drag); });
+document.addEventListener("dragover", e => { const c = e.target.closest && e.target.closest("[data-drop]"); if (c) { e.preventDefault(); c.classList.add("over"); } });
+document.addEventListener("dragleave", e => { const c = e.target.closest && e.target.closest("[data-drop]"); if (c && !c.contains(e.relatedTarget)) c.classList.remove("over"); });
+document.addEventListener("drop", e => {
+  const c = e.target.closest && e.target.closest("[data-drop]"); if (!c) return; e.preventDefault();
+  const t = S.tasks.find(x => x.id === e.dataTransfer.getData("text/plain"));
+  if (t && t.status !== c.dataset.drop) cambiarEstado(t, c.dataset.drop); else render();
+});
+
+/* =========================================================================
+   Arranque
+   ========================================================================= */
+let desuscribir = null;
+async function iniciar() {
+  render();
+  api = DEMO ? apiDemo() : apiRemota();
+  api.onAuth(async u => {
+    if (desuscribir) { desuscribir(); desuscribir = null; }
+    if (u && u.denied) { S.user = u; S.denied = true; render(); return; }
+    S.listo = true; S.cambiarClave = false;
+    S.user = u; S.loaded = false; S.denied = false; S.tasks = []; S.spaces = []; S.users = []; S.people = []; S.abierto = null;
+    render(); if (!u) return;
+    api.registrar(u).catch(() => {});
+    const llegados = new Set();
+    desuscribir = api.escuchar((col, datos, pendientes) => {
+      if (col === "members") { S.members = (datos.emails || []).map(x => String(x).toLowerCase()); S.supers = (datos.supers || []).map(x => String(x).toLowerCase()); render(); return; }
+      if (col === "tasks") {
+        S.tasks = datos.filter(t => typeof t.title === "string").map(t => norm(cola[t.id] ? { ...t, ...cola[t.id] } : t));
+        S.pendientesSync = !!pendientes;
+      } else S[col] = datos;
+      llegados.add(col);
+      if (llegados.has("tasks") && llegados.has("spaces")) { const primera = !S.loaded; S.loaded = true; if (primera) avisoNavegador(); }
+      if (S.abierto && !S.tasks.some(t => t.id === S.abierto)) S.abierto = null;
+      if ($("#pop")) return; // no cerrar un menú abierto por una actualización
+      render();
+    }, err => {
+      if (err && err.code === "permission-denied") { S.denied = true; render(); }
+      else toast("Problema de conexión: " + (err && err.message), "var(--late)");
+    });
+  });
+}
+setInterval(() => { if (S.loaded && !$("#pop") && !(document.activeElement && document.activeElement.closest(".panel,.eq"))) render(); }, 5 * 60 * 1000);
+iniciar();
+</script>
 </body>
 </html>
