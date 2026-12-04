@@ -209,7 +209,7 @@ button.st::after{content:"▾";font-size:10px;opacity:.7}
 .gh .cnt{color:var(--mute);font-size:13px;margin-left:8px;font-weight:600}
 .tname{font-weight:600}
 .tname small{color:var(--mute);font-weight:500;margin-left:8px;white-space:nowrap;font-size:12px}
-.isdone .tname{color:var(--mute)}
+.isdone .tname{color:var(--ink)}
 .due{white-space:nowrap}
 .due.late{color:var(--late);font-weight:700}.due.soon{color:var(--soon);font-weight:700}
 .pr-alta{color:var(--late);font-weight:700}.pr-baja{color:var(--mute)}
@@ -377,8 +377,7 @@ details.mas .props{box-shadow:none;padding:0;margin-top:8px}
 .lista{display:grid;gap:8px}
 .tk{display:flex;gap:10px 14px;align-items:center;background:var(--card);border-radius:12px;box-shadow:var(--sh);padding:12px 14px 12px 16px;border-left:5px solid var(--cc);cursor:pointer;flex-wrap:wrap}
 .tk:hover{box-shadow:0 6px 20px rgba(15,40,80,.13)}
-.tk.isdone{opacity:.7}
-.tk.isdone .tk-t b{text-decoration:line-through;color:var(--mute)}
+.tk.isdone{background:color-mix(in srgb,var(--real) 14%,var(--card))}
 .tk-main{flex:1 1 300px;min-width:0;display:grid;gap:5px}
 .tk-t{display:flex;align-items:center;flex-wrap:wrap;gap:2px}
 .tk-t b{font-size:15.5px;margin-right:4px}
@@ -411,7 +410,38 @@ details.mas .props{box-shadow:none;padding:0;margin-top:8px}
 .lt-r.late{background:color-mix(in srgb,var(--late) 7%,var(--card))}
 .lt-r:hover{background:color-mix(in srgb,var(--brand) 8%,var(--card))}
 .lt-r.abierta{background:color-mix(in srgb,var(--brand) 9%,var(--card))}
-.lt-r.isdone .lt-t b{text-decoration:line-through;color:var(--mute)}
+.lt-r.isdone,.lt-r.isdone.par{background:color-mix(in srgb,var(--real) 15%,var(--card))}
+.lt-r.isdone:hover{background:color-mix(in srgb,var(--real) 22%,var(--card))}
+.lt-r.isdone::before{background:var(--real)}
+.lt-g.real{background:color-mix(in srgb,var(--real) 18%,var(--card));color:var(--real)}
+.card.isdone{background:color-mix(in srgb,var(--real) 14%,var(--card))}
+.row.isdone{background:color-mix(in srgb,var(--real) 12%,transparent);border-radius:10px}
+/* ---------- notas ---------- */
+.nts{display:grid;gap:14px;max-width:900px}
+.nts .barra{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.nts .barra .sp{flex:1}
+.nform,.ncard{background:var(--card);border-radius:14px;box-shadow:var(--sh);padding:16px 18px;display:grid;gap:10px}
+.nform{border:2px solid var(--brand)}
+.nform textarea,.ncard textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);font-size:15px;resize:vertical}
+.ncard textarea{min-height:44px}
+.nform .fila,.ncard .acc{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.ncard{border-left:5px solid var(--line)}
+.ncard.nueva{border-left-color:var(--brand);box-shadow:0 0 0 2px color-mix(in srgb,var(--brand) 25%,transparent),var(--sh)}
+.ncard.arch{opacity:.75}
+.ncard .cab{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ncard .cab .q{display:grid;gap:1px;flex:1;min-width:180px}
+.ncard .cab small{color:var(--mute);font-size:12.5px}
+.ncard .txt{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15.5px;line-height:1.5}
+.ncard .badge{font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;background:var(--brand);color:#fff}
+.ncard .lectura{display:flex;gap:6px;flex-wrap:wrap;font-size:12.5px;color:var(--mute);align-items:center}
+.ncard .lectura span{display:inline-flex;gap:4px;align-items:center;padding:2px 8px;border-radius:999px;background:var(--soft)}
+.ncard .lectura span.ok{background:color-mix(in srgb,var(--real) 15%,transparent);color:var(--real);font-weight:700}
+.ncard .resp{display:grid;gap:8px;padding-left:14px;border-left:3px solid var(--line)}
+.ncard .resp .r{display:flex;gap:8px;align-items:flex-start;font-size:14px}
+.ncard .resp .r p{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.ncard .resp .r small{color:var(--mute)}
+.ncard .rform{display:flex;gap:8px;align-items:flex-end}
+.ncard .rform textarea{flex:1}
 .lt-n{justify-self:center;min-width:30px;height:30px;padding:0 6px;border-radius:999px;display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff;background:var(--sc)}
 .lt-exp{border:0;background:var(--soft);width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:var(--ink);transition:transform .2s,background .2s}
 .lt-exp:hover{background:color-mix(in srgb,var(--brand) 20%,var(--soft))}
@@ -875,7 +905,7 @@ function apiRemota() {
     S.ultimaSync = Date.now();
     SHEET_URL = r.sheetUrl || "";
     if (r.yo && S.user) Object.assign(S.user, r.yo);
-    cbData("people", r.people || []); cbData("spaces", r.spaces || []); cbData("plantillas", r.plantillas || []); cbData("users", []);
+    cbData("people", r.people || []); cbData("spaces", r.spaces || []); cbData("plantillas", r.plantillas || []); cbData("notas", r.notas || []); cbData("users", []);
     cbData("members", { emails: [], supers: [] }); cbData("tasks", r.tasks || []);
   };
   const traer = async () => { try { const r = await llamar("cargar"); if (!ocupado()) emitir(r); } catch (e) { /* sin señal: reintenta */ } };
@@ -903,7 +933,8 @@ function apiRemota() {
       for (let n = 0; Object.values(enVuelo).some(Boolean) && n < 60; n++) await new Promise(r => setTimeout(r, 250));
       const r = await llamar("cargar"); emitir(r);
     },
-    nuevoId: c => (c === "people" ? "p" : c === "spaces" ? "f" : "t") + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    nuevoId: c => (c === "people" ? "p" : c === "spaces" ? "f" : c === "notas" ? "n" : "t") + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    nota: (id, datos) => llamar("nota", { id, datos }),
     guardar: (c, id, data) => llamar("guardar", { col: c, id, data }),
     borrar: (c, id) => llamar("borrar", { col: c, id }),
     usuario: (id, datos) => llamar("usuario", { id, datos })
@@ -942,7 +973,7 @@ function apiDemo() {
         { id: "t7", title: "Mantención preventiva grúa horquilla", spaceId: "s1", ownerUid: "p4", due: d(0), status: "realizada", doneAt: d(0), priority: "alta", checklist: [], comments: [], createdAt: 7, createdBy: "u1" },
         { id: "t8", title: "Ordenar repuestos críticos", spaceId: "s2", ownerUid: "p3", due: d(3), status: "pendiente", priority: "media", checklist: [], comments: [], createdAt: 8, createdBy: "u1" }
       ],
-      plantillas: [],
+      plantillas: [], notas: [],
       members: ["demo@ejemplo.cl"],
       supers: ["demo@ejemplo.cl"]
     };
@@ -950,7 +981,7 @@ function apiDemo() {
   const yo = { uid: "u1", name: "Usuario Demo", email: "demo@ejemplo.cl", photo: "", super: true, usuario: "demo" };
   let cbAuth = () => {}, cbData = null;
   const persistir = () => { try { localStorage.setItem(K, JSON.stringify(st)); } catch (e) {} };
-  const emitir = () => { if (cbData) { for (const c of ["users", "people", "spaces", "plantillas"]) cbData(c, st[c] || []); cbData("members", { emails: st.members, supers: st.supers || [] }); cbData("tasks", st.tasks); } };
+  const emitir = () => { if (cbData) { for (const c of ["users", "people", "spaces", "plantillas", "notas"]) cbData(c, st[c] || []); cbData("members", { emails: st.members, supers: st.supers || [] }); cbData("tasks", st.tasks); } };
   const sesion = () => { try { return sessionStorage.getItem(K + "-s") === "1"; } catch (e) { return false; } };
   return {
     onAuth: cb => { cbAuth = cb; cb(sesion() ? yo : null); },
@@ -959,7 +990,15 @@ function apiDemo() {
     registrar: async () => {},
     escuchar(alLlegar) { cbData = alLlegar; setTimeout(emitir, 50); return () => { cbData = null; }; },
     sincronizar: async () => { await new Promise(r => setTimeout(r, 400)); S.ultimaSync = Date.now(); emitir(); },
-    nuevoId: c => (c === "people" ? "p" : "") + uidCorto(),
+    nuevoId: c => (c === "people" ? "p" : c === "notas" ? "n" : "") + uidCorto(),
+    nota: async (id, d) => {
+      st.notas = st.notas || []; let n = st.notas.find(x => x.id === id); const ahora = Date.now();
+      if (d.op === "crear") { n = { id, text: d.text, createdBy: S.user.uid, para: d.para.includes("*") ? ["*"] : d.para, leidas: {}, archivadas: [], respuestas: [], createdAt: ahora, updatedAt: ahora }; st.notas.push(n); }
+      else if (d.op === "leer") n.leidas = { ...(Array.isArray(n.leidas) ? {} : n.leidas), [S.user.uid]: ahora };
+      else if (d.op === "responder") { n.respuestas = [...(n.respuestas || []), { id: "r" + uidCorto(), by: S.user.uid, at: ahora, text: d.text }]; n.leidas = { ...(Array.isArray(n.leidas) ? {} : n.leidas), [S.user.uid]: ahora }; n.updatedAt = ahora; }
+      else if (d.op === "archivar") n.archivadas = [...(n.archivadas || []).filter(x => x !== S.user.uid), ...(d.archivar ? [S.user.uid] : [])];
+      persistir(); emitir(); return { ...n };
+    },
     guardar: async (c, id, data) => {
       const arr = st[c] = st[c] || []; const i = arr.findIndex(x => x.id === id);
       if (i >= 0) arr[i] = { ...arr[i], ...data }; else arr.push({ ...data, id });
@@ -983,7 +1022,8 @@ function apiDemo() {
    ========================================================================= */
 let api;
 const S = {
-  user: null, tasks: [], spaces: [], users: [], people: [], members: [], supers: [], plantillas: [],
+  user: null, tasks: [], spaces: [], users: [], people: [], members: [], supers: [], plantillas: [], notas: [],
+  notaNueva: false, notaTexto: "", notaPara: [], notaTab: "recibidas", respDraft: {},
   loaded: false, denied: false, pendientesSync: false,
   scope: "todos",          // "todos" | "mios" | id de grupo | "equipo"
   view: "inicio",          // inicio | tabla | tablero | calendario | estadisticas
@@ -1264,10 +1304,10 @@ function render() {
     if (document.activeElement && document.activeElement.closest && document.activeElement.closest(".login form")) return;
     root.innerHTML = vistaClave(); return;
   }
-  const foco = document.activeElement && document.activeElement.closest && document.activeElement.closest(".panel,.eq");
+  const foco = document.activeElement && document.activeElement.closest && document.activeElement.closest(".panel,.eq,.nts");
   const panelActual = $(".panel") ? $(".panel").dataset.id : null;
   if (foco && foco.matches(".panel") && S.abierto && S.abierto === panelActual) { pintarMain(); pintarSide(); return; }
-  if (foco && foco.matches(".eq") && S.scope === "equipo" && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && document.activeElement.value) { pintarSide(); return; }
+  if (foco && foco.matches(".eq,.nts") && ["equipo", "notas"].includes(S.scope) && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && document.activeElement.value) { pintarSide(); return; }
   const scrollMain = $(".main") ? $(".main").scrollTop : 0;
   const scrollPanel = $(".panel") && panelActual === S.abierto ? $(".panel").scrollTop : 0;
   root.innerHTML = (DEMO ? `<div class="demo">Modo demo: los datos se guardan solo en este navegador. Súbela a Google Apps Script para usarla con tu equipo (ver LEEME).</div>` : "") +
@@ -1333,11 +1373,12 @@ function pintarSide() {
     <nav class="nav">
       ${nb("todos", "home", "Todo el equipo", S.tasks.filter(abierto).length)}
       ${nb("mios", "user", "Mis pendientes", nAtras || S.tasks.filter(t => esMio(t) && abierto(t)).length, !!nAtras)}
+      ${nb("notas", "chat", "Notas", notasSinLeer(), true)}
       ${nb("equipo", "users", "Personas y familias", 0)}
     </nav>
-    <div class="sec">ESTADOS${S.scope !== "todos" && S.scope !== "equipo" ? ` · ${esc(S.scope === "mios" ? "míos" : (temaScope() || grupo(S.scope) || {}).l || (grupo(S.scope) || {}).name || "")}` : ""}</div>
+    <div class="sec">ESTADOS${!["todos", "equipo", "notas"].includes(S.scope) ? ` · ${esc(S.scope === "mios" ? "míos" : (temaScope() || grupo(S.scope) || {}).l || (grupo(S.scope) || {}).name || "")}` : ""}</div>
     <nav class="nav">
-      ${(() => { const L = S.scope === "equipo" ? S.tasks : tareasDelAlcance(); const enT = S.scope !== "equipo" && S.view === "tabla";
+      ${(() => { const L = ["equipo", "notas"].includes(S.scope) ? S.tasks : tareasDelAlcance(); const enT = !["equipo", "notas"].includes(S.scope) && S.view === "tabla";
         return ESTADOS.map(e => `<button class="est ${enT && S.fEstado === e.k ? "on" : ""}" style="--c:${e.c}" data-estado="${e.k}"><span class="ti">${ic(e.ico)}</span><span>${e.plural}</span><span class="n">${L.filter(t => t.status === e.k).length || ""}</span></button>`).join("")
           + (() => { const n = L.filter(enEspera).length; return `<button class="est ${enT && S.fEstado === "espera" ? "on" : ""}" style="--c:var(--esp)" data-estado="espera"><span class="ti">${ic("pausa")}</span><span>En espera</span><span class="n">${n || ""}</span></button>`; })()
           + (() => { const n = L.filter(t => alerta(t) === "late").length; return `<button class="est ${enT && S.fEstado === "late" ? "on" : ""}" style="--c:var(--late)" data-estado="late"><span class="ti">${ic("alert")}</span><span>Atrasados</span><span class="n ${n ? "hot" : ""}">${n || ""}</span></button>`; })(); })()}
@@ -1358,6 +1399,7 @@ function pintarSide() {
 
 function pintarMain() {
   const el = $("#main"); if (!el) return;
+  if (S.scope === "notas") { el.innerHTML = cabeceraSimple("Notas", "Mensajes para personas específicas del equipo. Solo los ven quien escribe y a quienes van dirigidas.") + `<div class="view">${vistaNotas()}</div>`; return; }
   if (S.scope === "equipo") { el.innerHTML = cabeceraSimple("Personas y familias", esSuper() ? "Como Super puedes agregar usuarios y editar personas y familias." : "Personas y familias del equipo.") + `<div class="view">${vistaEquipo()}</div>`; return; }
   const g = grupo(S.scope), tsc = temaScope();
   if (S.scope !== "todos" && S.scope !== "mios" && !g && !tsc) S.scope = "todos";
@@ -1517,7 +1559,7 @@ function filaLista(t, n) {
   const fc = { late: "var(--late)", soon: "var(--soon)", fine: "var(--real)", none: "var(--mute)", ok: "var(--mute)" }[a];
   const tf = t.due || hecho(t) ? textoPlazo(t) : "";
   const abierta = S.expandidos.has(t.id);
-  const fila = `<div class="lt-r ${n % 2 ? "" : "par"} ${a === "late" ? "late" : ""} ${hecho(t) ? "isdone" : ""} ${abierta ? "abierta" : ""}" style="--cc:${crit(t).c};--sc:${EST[t.status].c}" data-open="${esc(t.id)}" tabindex="0">
+  const fila = `<div class="lt-r ${n % 2 ? "" : "par"} ${a === "late" && !hecho(t) ? "late" : ""} ${hecho(t) ? "isdone" : ""} ${abierta ? "abierta" : ""}" style="--cc:${crit(t).c};--sc:${EST[t.status].c}" data-open="${esc(t.id)}" tabindex="0">
     <span class="lt-n" title="${esc(EST[t.status].l)}">${n}</span>
     <button class="lt-exp ${abierta ? "on" : ""}" data-exp="${esc(t.id)}" aria-expanded="${abierta}" title="${abierta ? "Ocultar detalle" : "Ver detalle aquí"}" aria-label="Ver detalle">${ic("next")}</button>
     <div class="lt-t"><div class="tt"><b>${esc(t.title || "Sin título")}</b>${nl ? `<span class="mini" style="color:var(--brand)">💬 ${nl} nuevo${nl > 1 ? "s" : ""}</span>` : ""}${chipsExtra(t)}</div>
@@ -1544,7 +1586,10 @@ function vistaTabla() {
   const head = `<div class="lt-h"><span>#</span><span></span><span>Tarea y detalle</span><span>Responsables</span><span>Fecha compromiso</span><span>Criticidad</span><span>Estado</span></div>`;
   const ayuda = `<p class="sub" style="font-size:13px;margin-top:10px">Toca la flecha ▸ para ver el detalle sin abrir la tarea. El borde de color es la criticidad y la fecha va como semáforo (rojo atrasada, naranjo por vencer, verde a tiempo). Toca los responsables, la fecha, la criticidad o el estado para cambiarlos.</p>`;
   let n = 0;
-  if (S.agrupar === "no") return `<div class="lt">${head}${f.map(t => filaLista(t, ++n)).join("")}</div>${ayuda}`;
+  if (S.agrupar === "no") {
+    const ab = f.filter(t => !hecho(t)), he = f.filter(hecho);
+    return `<div class="lt">${head}${ab.map(t => filaLista(t, ++n)).join("")}${he.length && ab.length ? `<div class="lt-g real">${ic("check")}Realizadas<span class="cnt">${he.length}</span></div>` : ""}${he.map(t => filaLista(t, ++n)).join("")}</div>${ayuda}`;
+  }
   const g = new Map();
   if (S.agrupar === "estado") ESTADOS.forEach(e => g.set(e.k, []));
   if (S.agrupar === "crit") [...CRIT].reverse().forEach(c => g.set("Criticidad " + c.l.toLowerCase(), []));
@@ -1943,6 +1988,68 @@ async function guardarNueva() {
   S.borrador = null; cerrarModal();
   await crearTarea(datos);
 }
+/* ---------- NOTAS dirigidas a personas ---------- */
+const leidasDe = n => n.leidas && !Array.isArray(n.leidas) ? n.leidas : {};
+const esParaMi = n => (n.para || []).includes("*") || (n.para || []).some(x => canon(x) === S.user.uid);
+const archivadaMia = n => (n.archivadas || []).includes(S.user.uid);
+function notaNueva(n) {
+  if (archivadaMia(n)) return false;
+  const vi = leidasDe(n)[S.user.uid] || 0, otras = (n.respuestas || []).filter(r => r.by !== S.user.uid);
+  if (esParaMi(n) && n.createdBy !== S.user.uid && !vi) return true;
+  return otras.some(r => r.at > vi) && (esParaMi(n) || n.createdBy === S.user.uid);
+}
+const notasSinLeer = () => S.notas.filter(notaNueva).length;
+const textoPara = n => (n.para || []).includes("*") ? "Todo el equipo" : (n.para || []).map(nombre).join(", ");
+const destinatarios = n => (n.para || []).includes("*") ? personas().map(p => p.id).filter(id => id !== n.createdBy) : (n.para || []);
+async function accionNota(id, datos, okMsg) {
+  try {
+    const r = await api.nota(id, datos);
+    if (r && r.id) { const i = S.notas.findIndex(x => x.id === r.id); if (i >= 0) S.notas[i] = r; else S.notas.push(r); }
+    if (okMsg) toast(okMsg, "var(--real)");
+    render();
+    return r;
+  } catch (e) { toast(mensajeError(e), "var(--late)"); }
+}
+function tarjetaNota(n) {
+  const mia = n.createdBy === S.user.uid, nueva = notaNueva(n), lei = leidasDe(n), arch = archivadaMia(n);
+  const dest = destinatarios(n);
+  const correos = [...new Set((mia ? dest : [n.createdBy, ...dest.filter(x => x !== S.user.uid)]).map(correoDe).filter(Boolean))];
+  return `<article class="ncard ${nueva ? "nueva" : ""} ${arch ? "arch" : ""}">
+    <div class="cab">${avatar(n.createdBy, 36)}<div class="q"><b>${esc(mia ? "Tú" : nombre(n.createdBy))} <small>→ ${esc(textoPara(n))}</small></b><small title="${esc(fmtHora(n.createdAt))}">${esc(haceCuanto(n.createdAt))}${(n.respuestas || []).length ? ` · ${(n.respuestas || []).length} respuesta${(n.respuestas || []).length > 1 ? "s" : ""}` : ""}</small></div>${nueva ? `<span class="badge">Nueva</span>` : ""}</div>
+    <p class="txt">${esc(n.text)}</p>
+    ${mia || esSuper() ? `<div class="lectura">Leída por: ${dest.length ? dest.map(id => `<span class="${lei[id] ? "ok" : ""}" title="${lei[id] ? "Leída " + esc(fmtHora(lei[id])) : "Aún no la lee"}">${lei[id] ? "✓" : "○"} ${esc(primerNombre(id))}</span>`).join("") : "nadie aún"}</div>` : ""}
+    ${(n.respuestas || []).length ? `<div class="resp">${n.respuestas.map(r => `<div class="r">${avatar(r.by, 26)}<div><b>${esc(nombre(r.by))}</b> <small>${esc(haceCuanto(r.at))}</small><p>${esc(r.text)}</p></div></div>`).join("")}</div>` : ""}
+    <form class="rform" data-f="respNota" data-nid="${esc(n.id)}"><textarea data-rdraft="${esc(n.id)}" placeholder="Responder…" maxlength="2000">${esc(S.respDraft[n.id] || "")}</textarea><button class="btn sm">${ic("send")}Responder</button></form>
+    <div class="acc">
+      ${nueva ? `<button class="btn sm pri" data-nleer="${esc(n.id)}">${ic("check")}Marcar como leída</button>` : ""}
+      ${correos.length ? `<a class="btn sm" href="${esc(linkGmail(correos.join(","), "Nota de " + S.user.name, `${n.text}\n\nVer y responder en: ${urlApp()}`))}" target="_blank" rel="noopener">${ic("mail")}Gmail</a>` : ""}
+      <button class="btn sm" data-narch="${esc(n.id)}">${arch ? "Sacar del archivo" : "Archivar"}</button>
+      ${esSuper() ? `<button class="btn sm danger" data-nborrar="${esc(n.id)}">${ic("trash")}<span>Eliminar</span></button>` : ""}
+    </div>
+  </article>`;
+}
+function vistaNotas() {
+  const tabs = [["recibidas", "Recibidas", S.notas.filter(n => esParaMi(n) && n.createdBy !== S.user.uid && !archivadaMia(n))],
+    ["enviadas", "Enviadas", S.notas.filter(n => n.createdBy === S.user.uid && !archivadaMia(n))],
+    ["archivadas", "Archivadas", S.notas.filter(archivadaMia)]];
+  if (esSuper()) tabs.push(["todas", "Todas (Super)", S.notas]);
+  const act = tabs.find(x => x[0] === S.notaTab) || tabs[0];
+  const lista = [...act[2]].sort((a, b) => (notaNueva(b) - notaNueva(a)) || ((b.updatedAt || b.createdAt) - (a.updatedAt || a.createdAt)));
+  const gente = personas().filter(p => p.id !== S.user.uid);
+  return `<div class="nts">
+    <div class="barra">${tabs.map(([k, l, a]) => `<button class="fchip ${act[0] === k ? "on" : ""}" data-ntab="${k}">${l}<span class="n">${a.length}</span></button>`).join("")}<span class="sp"></span>
+      ${S.notaNueva ? "" : `<button class="btn pri" data-a="notaNueva">${ic("plus")}Nueva nota</button>`}</div>
+    ${S.notaNueva ? `<form class="nform" data-f="nota">
+      <b style="font-size:16px">Nueva nota</b>
+      <textarea id="notaTexto" placeholder="Escribe tu nota…" maxlength="4000">${esc(S.notaTexto)}</textarea>
+      <div class="ntl" style="font-weight:800;font-size:14px">¿Para quién es?</div>
+      <div class="nfams"><button type="button" class="nchip ${S.notaPara.includes("*") ? "on" : ""}" data-npara="*">${ic("users")}Todo el equipo</button>
+        ${gente.map(p => `<button type="button" class="nchip ${S.notaPara.includes(p.id) && !S.notaPara.includes("*") ? "on" : ""}" data-npara="${esc(p.id)}">${avatar(p.id, 22)}${esc(p.name || p.email)}</button>`).join("")}</div>
+      <div class="fila"><button type="button" class="btn" data-a="notaCancelar">${ic("x")}Cancelar</button><button class="btn pri">${ic("send")}Enviar nota</button></div>
+    </form>` : ""}
+    ${lista.map(tarjetaNota).join("") || `<p class="empty">${act[0] === "recibidas" ? "No tienes notas recibidas." : act[0] === "enviadas" ? "Aún no has enviado notas." : "No hay notas aquí."}</p>`}
+  </div>`;
+}
 function plantillas() { return [...S.plantillas.map(p => ({ ...p, checklist: (p.checklist || []).map(c => typeof c === "string" ? c : c.text) })), ...PLANTILLAS_BASE]; }
 function abrirMenuNuevo(btn) {
   cerrarPop();
@@ -1990,14 +2097,14 @@ function confirmar(el, texto) { if (el.dataset.ok === "1") return true; el.datas
 document.addEventListener("click", async e => {
   const pop = $("#pop");
   if (pop && !e.target.closest("#pop") && !e.target.closest("[data-menu]") && !e.target.closest("[data-a=nueva]")) cerrarPop();
-  const el = e.target.closest("[data-a],[data-scope],[data-view],[data-open],[data-quitar],[data-cldel],[data-day],[data-avanzar],[data-menu],[data-set],[data-ir],[data-persona],[data-presp],[data-pgrupo],[data-pfecha],[data-pnew],[data-gnew],[data-borrarp],[data-setcrit],[data-pcrit],[data-togsuper],[data-acc],[data-togsup],[data-quitacc],[data-conv],[data-cmdel],[data-quitresp],[data-principal],[data-estado],[data-plantilla],[data-borrarpl],[data-instalar],[data-ntema],[data-nfam],[data-nresp],[data-nfecha],[data-ncrit],[data-fchip],[data-exp]");
+  const el = e.target.closest("[data-a],[data-scope],[data-view],[data-open],[data-quitar],[data-cldel],[data-day],[data-avanzar],[data-menu],[data-set],[data-ir],[data-persona],[data-presp],[data-pgrupo],[data-pfecha],[data-pnew],[data-gnew],[data-borrarp],[data-setcrit],[data-pcrit],[data-togsuper],[data-acc],[data-togsup],[data-quitacc],[data-conv],[data-cmdel],[data-quitresp],[data-principal],[data-estado],[data-plantilla],[data-borrarpl],[data-instalar],[data-ntema],[data-nfam],[data-nresp],[data-nfecha],[data-ncrit],[data-fchip],[data-exp],[data-ntab],[data-npara],[data-nleer],[data-narch],[data-nborrar]");
   if (!el) return;
   const d = el.dataset;
   const tPop = pop && el.closest("#pop") ? S.tasks.find(x => x.id === pop.dataset.tid) : null;
   if (d.menu) { e.stopPropagation(); const t = S.tasks.find(x => x.id === d.tid); if (t) abrirMenu(el, d.menu, t); return; }
   if (d.set !== undefined) { e.stopPropagation(); const t = tPop || (d.tid && S.tasks.find(x => x.id === d.tid)) || S.tasks.find(x => x.id === S.abierto); if (t) cambiarEstado(t, d.set); return; }
   if (d.presp !== undefined) { e.stopPropagation(); if (tPop) asignar(tPop, d.presp); return; }
-  if (d.estado) { if (S.scope === "equipo") S.scope = "todos"; S.view = "tabla"; S.fEstado = d.estado; S.q = ""; S.fResp = ""; if (!["late", "espera"].includes(d.estado)) S.agrupar = S.agrupar === "estado" ? "no" : S.agrupar; S.menu = false; guardarUI(); render(); $(".main").scrollTop = 0; return; }
+  if (d.estado) { if (["equipo", "notas"].includes(S.scope)) S.scope = "todos"; S.view = "tabla"; S.fEstado = d.estado; S.q = ""; S.fResp = ""; if (!["late", "espera"].includes(d.estado)) S.agrupar = S.agrupar === "estado" ? "no" : S.agrupar; S.menu = false; guardarUI(); render(); $(".main").scrollTop = 0; return; }
   if (S.borrador && el.closest("form.nt")) {
     const b = S.borrador;
     if (d.ntema) { if (b.tema !== d.ntema) { b.tema = d.ntema; b.extra = {}; if (!(grupo(b.spaceId) && temaFam(grupo(b.spaceId)).k === d.ntema)) b.spaceId = (famsDe(d.ntema)[0] || {}).id || ""; } pintarNueva(); return; }
@@ -2005,6 +2112,19 @@ document.addEventListener("click", async e => {
     if (d.nresp) { b.resps = b.resps.includes(d.nresp) ? b.resps.filter(x => x !== d.nresp) : [...b.resps, d.nresp]; pintarNueva(); return; }
     if (d.nfecha !== undefined) { b.due = d.nfecha; pintarNueva(); return; }
     if (d.ncrit) { b.priority = d.ncrit; pintarNueva(); return; }
+  }
+  if (d.ntab) { S.notaTab = d.ntab; pintarMain(); return; }
+  if (d.npara) {
+    const v = d.npara;
+    if (v === "*") S.notaPara = S.notaPara.includes("*") ? [] : ["*"];
+    else { const sin = S.notaPara.filter(x => x !== "*"); S.notaPara = sin.includes(v) ? sin.filter(x => x !== v) : [...sin, v]; }
+    pintarMain(); return;
+  }
+  if (d.nleer) { accionNota(d.nleer, { op: "leer" }, "Marcada como leída"); return; }
+  if (d.narch) { const n = S.notas.find(x => x.id === d.narch); if (n) accionNota(n.id, { op: "archivar", archivar: !archivadaMia(n) }, archivadaMia(n) ? "Nota de vuelta en tu bandeja" : "Nota archivada"); return; }
+  if (d.nborrar) {
+    if (!esSuper() || !confirmar(el, "¿Seguro?")) return;
+    S.notas = S.notas.filter(x => x.id !== d.nborrar); api.borrar("notas", d.nborrar).then(() => toast("Nota eliminada")).catch(err => toast(mensajeError(err), "var(--late)")); render(); return;
   }
   if (d.exp) { e.stopPropagation(); S.expandidos.has(d.exp) ? S.expandidos.delete(d.exp) : S.expandidos.add(d.exp); pintarMain(); return; }
   if (d.fchip) { S.fEstado = d.fchip; pintarMain(); pintarSide(); return; }
@@ -2054,6 +2174,8 @@ document.addEventListener("click", async e => {
     case "logout": S.denied = false; await api.logout(); break;
     case "menu": S.menu = !S.menu; $("#side").classList.toggle("open", S.menu); break;
     case "nueva": abrirNueva(d.status ? { status: d.status } : {}); break;
+    case "notaNueva": S.notaNueva = true; S.notaTexto = ""; S.notaPara = []; pintarMain(); setTimeout(() => { const x = $("#notaTexto"); if (x) x.focus(); }, 30); break;
+    case "notaCancelar": S.notaNueva = false; S.notaTexto = ""; S.notaPara = []; pintarMain(); break;
     case "ntDescartar": cerrarModal(); toast("Tarea descartada, no se guardó nada"); break;
     case "expTodo": { const ids = filtradas().map(t => t.id); if (ids.every(id => S.expandidos.has(id))) S.expandidos.clear(); else ids.forEach(id => S.expandidos.add(id)); pintarMain(); break; }
     case "dir": S.dir = S.dir > 0 ? -1 : 1; guardarUI(); pintarMain(); break;
@@ -2092,6 +2214,8 @@ document.addEventListener("keydown", e => {
 document.addEventListener("toggle", e => { if (e.target.id === "pMas") S.masOpc = e.target.open; if (e.target.id === "ntMas") S.ntMas = e.target.open; }, true);
 document.addEventListener("input", e => {
   const el = e.target, t = S.abierto && S.tasks.find(x => x.id === S.abierto);
+  if (el.id === "notaTexto") { S.notaTexto = el.value; return; }
+  if (el.dataset && el.dataset.rdraft) { S.respDraft[el.dataset.rdraft] = el.value; return; }
   if (S.borrador && el.closest && el.closest("form.nt")) {
     const b = S.borrador;
     if (el.id === "ntTitulo") { b.title = el.value; el.classList.remove("err"); }
@@ -2170,6 +2294,26 @@ document.addEventListener("submit", async e => {
   }
   if (f === "popfecha" && tPop) cambiarFecha(tPop, $("#popdate").value);
   if (f === "nueva") { guardarNueva(); return; }
+  if (f === "nota") {
+    const texto = S.notaTexto.trim();
+    if (!texto) { toast("Escribe la nota", "var(--late)"); return; }
+    if (!S.notaPara.length) { toast("Elige para quién es la nota", "var(--late)"); return; }
+    const para = [...S.notaPara], id = api.nuevoId("notas");
+    const r = await accionNota(id, { op: "crear", text: texto, para });
+    if (r) {
+      S.notaNueva = false; S.notaTexto = ""; S.notaPara = []; S.notaTab = "enviadas"; pintarMain();
+      const correos = [...new Set(destinatarios(r).map(correoDe).filter(Boolean))];
+      toast("Nota enviada ✓", "var(--real)", correos.length ? { texto: "Avisar por Gmail →", href: linkGmail(correos.join(","), "Nota de " + S.user.name, `${texto}\n\nVer y responder en: ${urlApp()}`) } : null);
+    }
+    return;
+  }
+  if (f === "respNota") {
+    const id = e.target.dataset.nid, texto = (S.respDraft[id] || "").trim();
+    if (!texto) return;
+    const r = await accionNota(id, { op: "responder", text: texto }, "Respuesta enviada");
+    if (r) { delete S.respDraft[id]; pintarMain(); }
+    return;
+  }
   if (f === "cierre") {
     const m = $("#modal"), tc = m && S.tasks.find(x => x.id === m.dataset.tid); if (!tc) return;
     const texto = $("#ciTexto").value.trim(), link = $("#ciLink").value.trim();
